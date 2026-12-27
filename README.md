@@ -67,6 +67,7 @@ En la terminal, presiona `w` para abrir la web, `i` para el simulador de iOS o `
 | `pnpm test` | Ejecuta los tests en modo interactivo. |
 | `pnpm test:ci` | Ejecuta los tests una sola vez. |
 | `pnpm build:web` | Genera la versión web de producción en la carpeta `dist/`. |
+| `pnpm deploy:web` | Genera la versión web y la publica en Firebase Hosting (requiere haber iniciado sesión en Firebase). |
 
 ## Estructura
 
