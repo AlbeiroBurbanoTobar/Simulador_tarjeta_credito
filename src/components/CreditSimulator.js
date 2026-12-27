@@ -8,12 +8,14 @@ import PlanPagos from "./PlanPagos";
 import SelectorBanco from "./SelectorBanco";
 import Skeleton from "./Skeleton";
 import TituloAnimado from "./TituloAnimado";
+import { registrarError, registrarEvento } from "../services/analitica";
 import { obtenerTasasBancos, obtenerTasaUsura } from "../services/tasas";
 import {
   calcularCuotas,
   formatFecha,
   formatNumber,
   parseDecimal,
+  rangoMonto,
   validar,
 } from "../utils/credito";
 import {
@@ -50,11 +52,14 @@ const CreditSimulator = () => {
 
     obtenerTasasBancos()
       .then((datos) => activo && setTasasBancos({ estado: "ok", ...datos }))
-      .catch(() => activo && setTasasBancos({ estado: "error" }));
+      .catch((e) => {
+        registrarError(e, "tasas de bancos");
+        if (activo) setTasasBancos({ estado: "error" });
+      });
 
     obtenerTasaUsura()
       .then((datos) => activo && setUsura(datos))
-      .catch(() => {})
+      .catch((e) => registrarError(e, "tasa de usura"))
       .finally(() => activo && setCargandoUsura(false));
 
     return () => {
@@ -75,6 +80,7 @@ const CreditSimulator = () => {
    * Al elegir un banco, llena la tasa mensual con su tasa plena.
    */
   const handleBancoChange = ({ nombre, tasaMV }) => {
+    registrarEvento("banco_seleccionado", { banco: nombre });
     setBanco(nombre);
     actualizar(setTasaInteres)(tasaMV.toFixed(4));
   };
@@ -100,6 +106,18 @@ const CreditSimulator = () => {
     const mensajeError = validar(monto, cuotas, tasa);
     setError(mensajeError);
     setPlanPagos(mensajeError ? null : calcularCuotas(monto, cuotas, tasa));
+
+    if (mensajeError) {
+      registrarEvento("simulacion_invalida", { motivo: mensajeError });
+    } else {
+      // El monto exacto no se envía, solo el rango
+      registrarEvento("simulacion_calculada", {
+        rango_monto: rangoMonto(monto),
+        cuotas,
+        banco: banco || "ninguno",
+        supera_usura: usura ? (tasa > usura.usuraMV ? "sí" : "no") : "sin dato",
+      });
+    }
   };
 
   /**

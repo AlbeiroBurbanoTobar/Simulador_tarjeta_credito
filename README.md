@@ -42,6 +42,19 @@ Si la compra es a 1 cuota, no se cobran intereses. Los valores se redondean a pe
 
 **Ejemplo:** $1.200.000 en 6 cuotas al 2,06 % mensual da un total pagado de $1.286.520, de los cuales $86.520 son intereses.
 
+## Estadísticas
+
+La versión web envía estadísticas de uso y errores a [Google Analytics](https://analytics.google.com). Se configura en `.env` con el ID de medición (`G-...`). Sin ID, o en desarrollo, no se envía nada. En iOS y Android no se envían estadísticas.
+
+| Evento | Cuándo | Parámetros |
+|---|---|---|
+| `simulacion_calculada` | Se calcula un plan de pagos | `rango_monto`, `cuotas`, `banco`, `supera_usura` |
+| `simulacion_invalida` | Los datos no pasan la validación | `motivo` |
+| `banco_seleccionado` | Se elige un banco | `banco` |
+| `exception` | Falla la página o la consulta a datos.gov.co | `description`, `fatal` |
+
+Para ver los parámetros en los informes hay que crearlos como dimensiones personalizadas en Google Analytics. El monto exacto no se envía.
+
 ## Requisitos
 
 - [Node.js](https://nodejs.org/) (probado con la versión 24)
@@ -73,6 +86,7 @@ En la terminal, presiona `w` para abrir la web, `i` para el simulador de iOS o `
 
 ```
 index.js                           # Punto de entrada
+.env                               # ID público de Google Analytics
 DESIGN.md                          # Guía de estilo visual
 app.json                           # Configuración de Expo (nombre, iconos, splash)
 assets/                            # Iconos de la app móvil
@@ -95,6 +109,8 @@ src/
 ├── hooks/
 │   └── useReducirMovimiento.js    # Preferencia de reducir animaciones
 ├── services/
+│   ├── analitica.js               # Estadísticas en iOS y Android (sin envío)
+│   ├── analitica.web.js           # Google Analytics en la web
 │   └── tasas.js                   # Consultas a datos.gov.co
 └── utils/
     ├── buscar.js                  # Búsqueda de bancos por nombre

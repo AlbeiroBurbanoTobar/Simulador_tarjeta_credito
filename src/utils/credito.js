@@ -101,3 +101,16 @@ export const validar = (monto, cuotas, tasa) => {
   if (tasa < 0) return "La tasa de interés no puede ser negativa.";
   return null;
 };
+
+/**
+ * Agrupa un monto en un rango, para las estadísticas de uso.
+ * @param {number} monto - Monto en pesos.
+ * @returns {string} Rango al que pertenece.
+ */
+export const rangoMonto = (monto) => {
+  if (monto < 200_000) return "menos de 200 mil";
+  if (monto < 1_000_000) return "200 mil a 1 millón";
+  if (monto < 5_000_000) return "1 a 5 millones";
+  if (monto < 20_000_000) return "5 a 20 millones";
+  return "20 millones o más";
+};
