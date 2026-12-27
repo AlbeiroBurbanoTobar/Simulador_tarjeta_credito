@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import CreditSimulator from "./components/CreditSimulator";
+import Encabezado from "./components/Encabezado";
 import FondoCuadricula from "./components/FondoCuadricula";
 import InfoPagos from "./components/InfoPagos";
 import Footer from "./components/Footer";
@@ -27,6 +28,7 @@ const App = () => {
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
             >
+              <Encabezado />
               <View
                 style={[styles.pagina, { gap: separacion, paddingVertical: separacion }]}
               >

@@ -57,6 +57,12 @@ const llenarFormulario = async (monto, cuotas, tasa) => {
   await calcular();
 };
 
+test('muestra el nombre de la app en el encabezado', async () => {
+  await renderApp();
+
+  expect(screen.getByText('Simulador de Crédito')).toBeOnTheScreen();
+});
+
 test('acepta montos de un millón o más y formatea con puntos', async () => {
   await renderApp();
   await llenarFormulario('1200000', '6', '2');
