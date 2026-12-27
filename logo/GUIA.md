@@ -36,3 +36,15 @@ Todos están en `logo/final/`.
 - Girar, estirar o agregar sombras y degradados.
 - Usar el azul claro `#6798ff` sobre fondo blanco.
 - Poner la versión a color sobre fotos: usa la blanca o la negra.
+
+## Iconos de la app y la web
+
+| Archivo | Uso |
+|---|---|
+| `public/favicon.ico` y `public/favicon.svg` | Pestaña del navegador |
+| `public/apple-touch-icon.png` | Web agregada a la pantalla de inicio en iPhone y iPad |
+| `public/logo192.png` y `public/logo512.png` | Web instalada |
+| `public/logo-maskable512.png` | Web instalada en Android, con margen para el recorte |
+| `assets/icon.png` | App de iOS y Android |
+| `assets/android-icon-foreground.png` | Icono adaptable de Android y pantalla de carga |
+| `assets/android-icon-monochrome.png` | Iconos temáticos de Android |
