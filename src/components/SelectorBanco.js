@@ -11,12 +11,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { estilosCampo } from "./Campo";
+import Skeleton from "./Skeleton";
 import { ANCHO_TABLETA, colores, RADIO, tipografia } from "../tema";
 
 const TEXTOS = {
   cargando: "Cargando tasas de los bancos...",
   error: "No se pudieron cargar las tasas; ingrésala a mano",
-  ok: "Selecciona un banco para usar su tasa",
+  ok: "Elige un banco",
 };
 
 const describirTasa = (b) =>
@@ -43,11 +44,16 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
         role="button"
         aria-label={`Banco: ${texto}`}
         aria-expanded={abierto}
+        aria-busy={estado === "cargando"}
         disabled={inactivo}
         onPress={() => setAbierto(true)}
         style={[estilosCampo.campo, styles.selector]}
       >
-        <Text style={[styles.texto, inactivo && styles.inactivo]}>{texto}</Text>
+        {estado === "cargando" ? (
+          <Skeleton altoLinea={tipografia.cuerpo.lineHeight} style={styles.cargando} />
+        ) : (
+          <Text style={[styles.texto, inactivo && styles.inactivo]}>{texto}</Text>
+        )}
         <Lucide name="chevron-down" size={18} color={colores.textoSuave} />
       </Pressable>
 
@@ -110,6 +116,7 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
 const styles = StyleSheet.create({
   selector: { flexDirection: "row", alignItems: "center", gap: 8 },
   texto: { ...tipografia.cuerpo, flex: 1 },
+  cargando: { flex: 1 },
   inactivo: { color: colores.textoTenue },
   capa: {
     flex: 1,

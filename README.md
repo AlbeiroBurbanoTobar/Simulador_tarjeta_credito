@@ -88,6 +88,7 @@ src/
 │   ├── TituloAnimado.js           # Título con efecto de escritura
 │   ├── InfoPagos.js               # Cuadro "Información de Pagos"
 │   ├── Aviso.js                   # Mensajes de error y advertencias
+│   ├── Skeleton.js                # Barras animadas mientras cargan las tasas
 │   ├── FondoCuadricula.js         # Cuadrícula de fondo
 │   └── Footer.js                  # Autor y enlaces de contacto
 ├── hooks/

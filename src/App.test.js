@@ -44,7 +44,7 @@ afterEach(() => {
 // Renderiza la app y espera a que carguen las tasas de referencia
 const renderApp = async () => {
   await render(<App />);
-  await screen.findByText(/selecciona un banco para usar su tasa/i);
+  await screen.findByText(/elige un banco/i);
   await screen.findByText(/tasa de usura vigente/i);
 };
 
@@ -119,11 +119,32 @@ test('avisa cuando la tasa supera la usura', async () => {
   expect(screen.getByText(/supera la tasa de usura/i)).toBeOnTheScreen();
 });
 
+test('muestra skeletons mientras cargan las tasas y los quita al terminar', async () => {
+  const pendientes = [];
+  const responder = global.fetch;
+  global.fetch = jest.fn(
+    (url) => new Promise((resolve) => pendientes.push(() => resolve(responder(url))))
+  );
+  await render(<App />);
+
+  // Selector de banco, su nota y la nota de usura
+  const skeletons = () => screen.queryAllByTestId('skeleton', { includeHiddenElements: true });
+  expect(skeletons()).toHaveLength(3);
+  expect(screen.getByRole('button', { name: /cargando tasas/i })).toBeDisabled();
+
+  global.fetch = responder;
+  pendientes.forEach((continuar) => continuar());
+  await screen.findByText(/elige un banco/i);
+  await screen.findByText(/tasa de usura vigente/i);
+  expect(skeletons()).toHaveLength(0);
+});
+
 test('si la API falla se puede ingresar la tasa a mano', async () => {
   global.fetch = jest.fn(() => Promise.reject(new Error('sin red')));
   await render(<App />);
 
   expect(await screen.findByText(/no se pudieron cargar las tasas/i)).toBeOnTheScreen();
+  expect(screen.queryByTestId('skeleton', { includeHiddenElements: true })).toBeNull();
   await llenarFormulario('600000', '6', '2');
   expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
 });

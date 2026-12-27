@@ -6,6 +6,7 @@ import Boton from "./Boton";
 import Campo from "./Campo";
 import PlanPagos from "./PlanPagos";
 import SelectorBanco from "./SelectorBanco";
+import Skeleton from "./Skeleton";
 import TituloAnimado from "./TituloAnimado";
 import { obtenerTasasBancos, obtenerTasaUsura } from "../services/tasas";
 import {
@@ -42,6 +43,7 @@ const CreditSimulator = () => {
   // Tasas de referencia de datos.gov.co; si fallan, la tasa se ingresa a mano
   const [tasasBancos, setTasasBancos] = useState({ estado: "cargando" });
   const [usura, setUsura] = useState(null);
+  const [cargandoUsura, setCargandoUsura] = useState(true);
 
   useEffect(() => {
     let activo = true;
@@ -52,7 +54,8 @@ const CreditSimulator = () => {
 
     obtenerTasaUsura()
       .then((datos) => activo && setUsura(datos))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => activo && setCargandoUsura(false));
 
     return () => {
       activo = false;
@@ -157,6 +160,10 @@ const CreditSimulator = () => {
               banco={banco}
               onChange={handleBancoChange}
             />
+            {tasasBancos.estado === "cargando" && (
+              // Las líneas que ocupa la nota en cada ancho de pantalla
+              <Skeleton lineas={tableta ? 3 : 5} style={styles.skeleton} />
+            )}
             {tasasBancos.estado === "ok" && (
               <Text style={styles.nota}>
                 Tasa plena de tarjetas de crédito de personas naturales: la más alta que
@@ -175,6 +182,9 @@ const CreditSimulator = () => {
               onSubmitEditing={handleCalcular}
               placeholder="Tasa mensual (M.V.). Ejemplo: 2.06"
             />
+            {cargandoUsura && (
+              <Skeleton lineas={tableta ? 1 : 2} style={styles.skeleton} />
+            )}
             {usura &&
               (superaUsura ? (
                 <Aviso
@@ -221,6 +231,7 @@ const styles = StyleSheet.create({
   },
   tarjeta: { ...estiloTarjeta, gap: 24 },
   nota: { ...tipografia.nota, marginTop: 8 },
+  skeleton: { marginTop: 8 },
   acciones: { flexDirection: "row", gap: 8 },
 });
 
