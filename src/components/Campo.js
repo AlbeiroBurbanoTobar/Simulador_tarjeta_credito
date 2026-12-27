@@ -20,7 +20,7 @@ const Campo = ({ etiqueta, ...props }) => {
         onBlur={() => setEnfocado(false)}
         style={[
           estilosCampo.campo,
-          styles.entrada,
+          estilosCampo.entrada,
           enfocado && { borderColor: colores.acento },
         ]}
         {...props}
@@ -29,7 +29,11 @@ const Campo = ({ etiqueta, ...props }) => {
   );
 };
 
-// También los usa SelectorBanco, para que ambos campos se vean igual
+// Sin lineHeight, que en iOS descuadra el texto dentro del campo.
+// 16 px evita que Safari en iOS haga zoom al enfocar.
+const { lineHeight, ...textoEntrada } = tipografia.cuerpo;
+
+// También los usa SelectorBanco, para que los campos se vean igual
 export const estilosCampo = StyleSheet.create({
   etiqueta: { ...tipografia.etiqueta, marginBottom: 8 },
   campo: {
@@ -41,13 +45,6 @@ export const estilosCampo = StyleSheet.create({
     borderRadius: RADIO,
     backgroundColor: colores.lienzo,
   },
-});
-
-// Sin lineHeight, que en iOS descuadra el texto dentro del campo.
-// 16 px evita que Safari en iOS haga zoom al enfocar.
-const { lineHeight, ...textoEntrada } = tipografia.cuerpo;
-
-const styles = StyleSheet.create({
   entrada: { ...textoEntrada, outlineStyle: "none" },
 });
 

@@ -111,6 +111,26 @@ test('elegir un banco llena la tasa mensual con su tasa plena', async () => {
   expect(screen.getByRole('button', { name: /^banco: banco dos/i })).toBeOnTheScreen();
 });
 
+test('el buscador filtra los bancos en vivo y permite elegir uno', async () => {
+  await renderApp();
+  await user.press(screen.getByRole('button', { name: /^banco:/i }));
+  const buscador = screen.getByLabelText('Buscar banco');
+  expect(screen.getByTestId('panel-bancos')).toHaveStyle({ height: '80%' });
+
+  await user.type(buscador, 'xyz');
+  expect(screen.getByText(/no hay bancos que coincidan con "xyz"/i)).toBeOnTheScreen();
+  // Ocupa la pantalla desde arriba, para que el teclado no tape los resultados
+  expect(screen.getByTestId('panel-bancos')).toHaveStyle({ flex: 1, height: 'auto' });
+
+  await user.press(screen.getByRole('button', { name: /borrar búsqueda/i }));
+  expect(screen.getByRole('button', { name: /^banco uno/i })).toBeOnTheScreen();
+
+  await user.type(buscador, 'DÓS');
+  expect(screen.queryByRole('button', { name: /^banco uno/i })).toBeNull();
+  await user.press(screen.getByRole('button', { name: /^banco dos/i }));
+  expect(screen.getByLabelText(/tasa de interés/i)).toHaveDisplayValue('2.1156');
+});
+
 test('avisa cuando la tasa supera la usura', async () => {
   await renderApp();
   expect(screen.getByText(/2\.12/)).toBeOnTheScreen();

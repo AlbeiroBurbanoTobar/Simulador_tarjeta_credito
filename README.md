@@ -11,7 +11,7 @@ Simulador de cuotas para compras con tarjeta de crédito, para iOS, Android y we
 - La tasa se puede escribir con coma o con punto decimal.
 - Botón para limpiar el formulario.
 - Cuadro informativo que explica cómo se calcula cada cuota.
-- Selector de banco que llena la tasa con la tasa plena de tarjetas de crédito de esa entidad.
+- Selector de banco con buscador, que llena la tasa con la tasa plena de tarjetas de crédito de esa entidad.
 - Tasa de usura vigente como referencia, con aviso si la tasa ingresada la supera.
 
 ## Datos de tasas
@@ -82,7 +82,7 @@ src/
 ├── components/
 │   ├── CreditSimulator.js         # Formulario y estado
 │   ├── Campo.js                   # Campo de texto con etiqueta
-│   ├── SelectorBanco.js           # Lista de bancos con su tasa
+│   ├── SelectorBanco.js           # Lista de bancos con buscador y su tasa
 │   ├── Boton.js                   # Botón del formulario
 │   ├── PlanPagos.js               # Tabla y resumen
 │   ├── TituloAnimado.js           # Título con efecto de escritura
@@ -96,6 +96,7 @@ src/
 ├── services/
 │   └── tasas.js                   # Consultas a datos.gov.co
 └── utils/
+    ├── buscar.js                  # Búsqueda de bancos por nombre
     └── credito.js                 # Cálculo, formato y validación
 ```
 

@@ -28,8 +28,8 @@
         height: 100%;
         flex: 1;
       }
-      /* Foco con el teclado, en el color de acento */
-      :focus-visible {
+      /* Foco con el teclado, en el color de acento. Los campos lo muestran en su borde */
+      :focus-visible:not(input) {
         outline: 2px solid #6798ff;
         outline-offset: 2px;
       }
