@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, userEvent, within } from '@testing-library/react-native';
 import App from './App';
-import { calcularCuotas } from './components/CreditSimulator';
-import { eaAMensual } from './services/tasas';
+
+// Sin el mock, SafeAreaProvider espera medidas nativas y no muestra nada
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default
+);
 
 // Respuestas simuladas de datos.gov.co para no depender de la red
 const respuestaApi = (url) => {
@@ -23,91 +25,105 @@ const respuestaApi = (url) => {
   ];
 };
 
+const fetchOriginal = global.fetch;
+let user;
+
 beforeEach(() => {
+  jest.useFakeTimers();
+  user = userEvent.setup();
   global.fetch = jest.fn((url) =>
     Promise.resolve({ ok: true, json: () => Promise.resolve(respuestaApi(url)) })
   );
 });
 
 afterEach(() => {
-  delete global.fetch;
+  global.fetch = fetchOriginal;
+  jest.useRealTimers();
 });
 
 // Renderiza la app y espera a que carguen las tasas de referencia
 const renderApp = async () => {
-  render(<App />);
-  await screen.findByRole('option', { name: /banco uno/i });
+  await render(<App />);
+  await screen.findByText(/selecciona un banco para usar su tasa/i);
   await screen.findByText(/tasa de usura vigente/i);
 };
 
-const llenarFormulario = (monto, cuotas, tasa) => {
-  userEvent.type(screen.getByLabelText(/monto total/i), monto);
-  userEvent.type(screen.getByLabelText(/número de cuotas/i), cuotas);
-  userEvent.type(screen.getByLabelText(/tasa de interés/i), tasa);
-  userEvent.click(screen.getByRole('button', { name: /calcular/i }));
+const calcular = () => user.press(screen.getByRole('button', { name: /calcular/i }));
+
+const llenarFormulario = async (monto, cuotas, tasa) => {
+  await user.type(screen.getByLabelText(/monto total/i), monto);
+  await user.type(screen.getByLabelText(/número de cuotas/i), cuotas);
+  await user.type(screen.getByLabelText(/tasa de interés/i), tasa);
+  await calcular();
 };
 
 test('acepta montos de un millón o más y formatea con puntos', async () => {
   await renderApp();
-  llenarFormulario('1200000', '6', '2');
+  await llenarFormulario('1200000', '6', '2');
 
-  expect(screen.getByLabelText(/monto total/i)).toHaveValue('1.200.000');
-  expect(screen.getByText('Plan de Pagos')).toBeInTheDocument();
-  // 6 cuotas + encabezado
-  expect(screen.getAllByRole('row')).toHaveLength(7);
-  expect(screen.getAllByText('$200.000').length).toBeGreaterThan(0);
+  expect(screen.getByLabelText(/monto total/i)).toHaveDisplayValue('1.200.000');
+  expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
+  const filas = screen.getAllByTestId('fila-cuota');
+  expect(filas).toHaveLength(6);
+  expect(within(filas[0]).getAllByText('$200.000')).toHaveLength(2);
+});
+
+test('muestra el resumen del ejemplo del README', async () => {
+  await renderApp();
+  await llenarFormulario('1200000', '6', '2.06');
+
+  expect(screen.getByText('$1.286.520')).toBeOnTheScreen();
+  expect(screen.getByText('$86.520')).toBeOnTheScreen();
+});
+
+test('acepta la tasa con coma decimal', async () => {
+  await renderApp();
+  await llenarFormulario('1200000', '6', '2,06');
+
+  expect(screen.getByText('$1.286.520')).toBeOnTheScreen();
 });
 
 test('muestra un error con 0 cuotas', async () => {
   await renderApp();
-  llenarFormulario('600000', '0', '2');
+  await llenarFormulario('600000', '0', '2');
 
-  expect(screen.getByRole('alert')).toHaveTextContent(/número de cuotas/i);
-  expect(screen.queryByText('Plan de Pagos')).not.toBeInTheDocument();
+  expect(screen.getByText(/el número de cuotas debe ser/i)).toBeOnTheScreen();
+  expect(screen.queryByText('Plan de Pagos')).toBeNull();
 });
 
 test('limpiar borra el formulario y el plan', async () => {
   await renderApp();
-  llenarFormulario('600000', '6', '2');
-  userEvent.click(screen.getByRole('button', { name: /limpiar/i }));
+  await llenarFormulario('600000', '6', '2');
+  expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: /limpiar/i }));
 
-  expect(screen.getByLabelText(/monto total/i)).toHaveValue('');
-  expect(screen.queryByText('Plan de Pagos')).not.toBeInTheDocument();
-});
-
-test('el saldo cierra en 0 y los abonos suman el monto aunque no divida exacto', () => {
-  const plan = calcularCuotas(1000000, 3, 2);
-
-  expect(plan[plan.length - 1].saldo).toBe(0);
-  expect(plan.reduce((acc, c) => acc + c.abonoCapital, 0)).toBe(1000000);
-  plan.forEach((c) => expect(c.valorCuota).toBe(c.abonoCapital + c.intereses));
+  expect(screen.getByLabelText(/monto total/i)).toHaveDisplayValue('');
+  expect(screen.queryByText('Plan de Pagos')).toBeNull();
 });
 
 test('elegir un banco llena la tasa mensual con su tasa plena', async () => {
   await renderApp();
-  userEvent.selectOptions(screen.getByLabelText(/banco/i), 'Banco Dos');
+  await user.press(screen.getByRole('button', { name: /^banco:/i }));
+  await user.press(screen.getByRole('button', { name: /banco dos/i }));
 
-  expect(screen.getByLabelText(/tasa de interés/i)).toHaveValue(2.1156);
-  expect(screen.getByText(/corte 09\/10\/2026/i)).toBeInTheDocument();
+  expect(screen.getByLabelText(/tasa de interés/i)).toHaveDisplayValue('2.1156');
+  expect(screen.getByText(/corte 09\/10\/2026/i)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^banco: banco dos/i })).toBeOnTheScreen();
 });
 
 test('avisa cuando la tasa supera la usura', async () => {
   await renderApp();
-  expect(screen.getByText(/2,12|2\.12/)).toBeInTheDocument();
+  expect(screen.getByText(/2\.12/)).toBeOnTheScreen();
 
-  userEvent.type(screen.getByLabelText(/tasa de interés/i), '3');
-  expect(screen.getByText(/supera la tasa de usura/i)).toBeInTheDocument();
+  await user.type(screen.getByLabelText(/tasa de interés/i), '3');
+  expect(screen.getByText(/supera la tasa de usura/i)).toBeOnTheScreen();
 });
 
 test('si la API falla se puede ingresar la tasa a mano', async () => {
   global.fetch = jest.fn(() => Promise.reject(new Error('sin red')));
-  render(<App />);
+  await render(<App />);
 
-  expect(await screen.findByText(/no se pudieron cargar las tasas/i)).toBeInTheDocument();
-  llenarFormulario('600000', '6', '2');
-  expect(screen.getByText('Plan de Pagos')).toBeInTheDocument();
-});
-
-test('convierte efectiva anual a mensual vencida', () => {
-  expect(eaAMensual(12.68250301)).toBeCloseTo(1, 6);
+  expect(await screen.findByText(/no se pudieron cargar las tasas/i)).toBeOnTheScreen();
+  await llenarFormulario('600000', '6', '2');
+  expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
 });

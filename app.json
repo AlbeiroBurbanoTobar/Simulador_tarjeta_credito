@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "Simulador de Crédito",
+    "slug": "simulador-tarjeta-credito",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1e1e1e",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#1e1e1e"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "lang": "es"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 200,
+          "backgroundColor": "#1e1e1e"
+        }
+      ]
+    ]
+  }
+}

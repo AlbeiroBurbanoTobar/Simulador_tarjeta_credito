@@ -1,70 +1,83 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useReducirMovimiento } from "../hooks/useReducirMovimiento";
 
-const CANTIDAD_PARTICULAS = 90;
+// Menos partículas que en web: aquí cada una es una vista nativa
+const CANTIDAD_PARTICULAS = 35;
+
+const crearParticula = (id) => ({
+  id,
+  x: Math.random(),
+  y: Math.random(),
+  radio: Math.random() * 6 + 2,
+  dx: (Math.random() - 0.5) * 240,
+  dy: (Math.random() - 0.5) * 240,
+  duracion: 15000 + Math.random() * 15000,
+  avance: new Animated.Value(0),
+});
 
 /**
- * Fondo animado con partículas grises que flotan lentamente.
+ * Fondo animado con partículas grises que flotan lentamente (iOS y Android).
+ * La versión web está en ParticlesBackground.web.js.
  */
 const ParticlesBackground = () => {
-  const canvasRef = useRef(null);
+  const { width, height } = useWindowDimensions();
+  const reducirMovimiento = useReducirMovimiento();
+  const particulas = useMemo(
+    () => Array.from({ length: CANTIDAD_PARTICULAS }, (_, i) => crearParticula(i)),
+    []
+  );
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    // Sin soporte de canvas (p. ej. en los tests) no se dibuja nada
-    if (!ctx) return undefined;
-    // Respeta la preferencia del sistema de reducir animaciones
-    const reducirMovimiento = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    let particulas = [];
-    let animacion;
+    if (reducirMovimiento) return undefined;
 
-    const crearParticulas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      particulas = Array.from({ length: CANTIDAD_PARTICULAS }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        radio: Math.random() * 6 + 2,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-      }));
-    };
+    const animaciones = particulas.map(({ avance, duracion }) => {
+      const mover = (toValue) =>
+        Animated.timing(avance, {
+          toValue,
+          duration: duracion,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        });
+      return Animated.loop(Animated.sequence([mover(1), mover(0)]));
+    });
+    animaciones.forEach((a) => a.start());
 
-    const dibujar = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "rgba(90, 90, 90, 0.8)";
+    return () => animaciones.forEach((a) => a.stop());
+  }, [particulas, reducirMovimiento]);
 
-      particulas.forEach((p) => {
-        if (!reducirMovimiento) {
-          p.x = (p.x + p.vx + canvas.width) % canvas.width;
-          p.y = (p.y + p.vy + canvas.height) % canvas.height;
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radio, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      if (!reducirMovimiento) animacion = requestAnimationFrame(dibujar);
-    };
-
-    const handleResize = () => {
-      crearParticulas();
-      if (reducirMovimiento) dibujar();
-    };
-
-    crearParticulas();
-    dibujar();
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      cancelAnimationFrame(animacion);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="particles-background" aria-hidden="true" />;
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, styles.fondo]}
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {particulas.map(({ id, x, y, radio, dx, dy, avance }) => (
+        <Animated.View
+          key={id}
+          style={[
+            styles.particula,
+            {
+              left: x * width,
+              top: y * height,
+              width: radio * 2,
+              height: radio * 2,
+              borderRadius: radio,
+              transform: [
+                { translateX: Animated.multiply(avance, dx) },
+                { translateY: Animated.multiply(avance, dy) },
+              ],
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
 };
+
+const styles = StyleSheet.create({
+  fondo: { overflow: "hidden", pointerEvents: "none" },
+  particula: { position: "absolute", backgroundColor: "rgba(90, 90, 90, 0.8)" },
+});
 
 export default ParticlesBackground;

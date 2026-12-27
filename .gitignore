@@ -8,6 +8,22 @@ node_modules/
 
 # producción
 /build
+/dist
+
+# Expo
+.expo/
+expo-env.d.ts
+
+# proyectos nativos generados con prebuild
+/ios
+/android
+
+# credenciales de firma
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
 
 # varios
 .DS_Store

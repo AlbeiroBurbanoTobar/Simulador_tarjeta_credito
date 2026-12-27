@@ -1,107 +1,22 @@
-import React, { useEffect, useState } from "react";
-import ReactTypingEffect from "react-typing-effect";
-import { LuCalculator } from "react-icons/lu";
+import { useEffect, useState } from "react";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Lucide } from "@react-native-vector-icons/lucide";
+import Boton from "./Boton";
+import Campo from "./Campo";
+import PlanPagos from "./PlanPagos";
+import SelectorBanco from "./SelectorBanco";
+import TituloAnimado from "./TituloAnimado";
 import { obtenerTasasBancos, obtenerTasaUsura } from "../services/tasas";
-/**
- * Calcula el plan de pagos para una compra con tarjeta de crédito.
- *
- * @param {number} montoTotal - Monto total de la compra.
- * @param {number} numCuotas - Número de cuotas.
- * @param {number} tasaInteres - Tasa de interés mensual en porcentaje.
- * @returns {Array} Lista de objetos con la información de cada cuota.
- */
+import {
+  calcularCuotas,
+  formatFecha,
+  formatNumber,
+  parseDecimal,
+  validar,
+} from "../utils/credito";
+import { colores, estiloTarjeta, fuente } from "../tema";
 
-export const calcularCuotas = (montoTotal, numCuotas, tasaInteres) => {
-  const tasaDecimal = tasaInteres / 100;
-
-  if (numCuotas === 1) {
-    return [
-      {
-        cuota: 1,
-        valorCuota: montoTotal,
-        abonoCapital: montoTotal,
-        intereses: 0,
-        saldo: 0,
-      },
-    ];
-  }
-
-  // Abono redondeado; la última cuota absorbe la diferencia para que el saldo cierre en 0
-  const valorCapital = Math.round(montoTotal / numCuotas);
-  const planPagos = [];
-  let saldo = montoTotal;
-
-  for (let i = 1; i <= numCuotas; i++) {
-    const abonoCapital = i === numCuotas ? saldo : valorCapital;
-    let intereses = 0;
-
-    if (i === 1) {
-      // Primera cuota: solo capital
-      intereses = 0;
-    } else if (i === 2) {
-      // Segunda cuota: incluye intereses del primer y segundo mes
-      const interesesPrimerMes = montoTotal * tasaDecimal;
-      const interesesSegundoMes = saldo * tasaDecimal;
-      intereses = interesesPrimerMes + interesesSegundoMes;
-    } else {
-      // Demás cuotas: incluye intereses del saldo
-      intereses = saldo * tasaDecimal;
-    }
-
-    intereses = Math.round(intereses);
-    saldo -= abonoCapital;
-
-    planPagos.push({
-      cuota: i,
-      valorCuota: abonoCapital + intereses,
-      abonoCapital,
-      intereses,
-      saldo,
-    });
-  }
-
-  return planPagos;
-};
-
-
-
-/**
- * Formatea un número con puntos de miles.
- * @param {string} value - Valor ingresado.
- * @returns {string} Valor formateado con puntos de miles.
- */
-const formatNumber = (value) => {
-  // Elimina caracteres no numéricos
-  const cleanValue = value.replace(/\D/g, '');
-  // Formatea con puntos de miles
-  return cleanValue.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-};
-
-/**
- * Formatea un valor como moneda colombiana (puntos de miles, sin decimales).
- * @param {number} value - Valor a formatear.
- * @returns {string} Valor con signo de pesos.
- */
-const formatMoneda = (value) =>
-  `$${value.toLocaleString("es-CO", { maximumFractionDigits: 0 })}`;
-
-/**
- * Valida los datos del formulario.
- * @returns {string|null} Mensaje de error o null si los datos son válidos.
- */
-const validar = (monto, cuotas, tasa) => {
-  if (!(monto > 0)) return "El monto total debe ser mayor que 0.";
-  if (!Number.isInteger(cuotas) || cuotas < 1)
-    return "El número de cuotas debe ser un entero mayor o igual a 1.";
-  if (Number.isNaN(tasa) || tasa < 0)
-    return "La tasa de interés no puede ser negativa.";
-  return null;
-};
-
-/**
- * Formatea una fecha ISO (AAAA-MM-DD) como DD/MM/AAAA.
- */
-const formatFecha = (iso) => iso.split("-").reverse().join("/");
+const TITULOS = ["Simulador de Crédito", "Calculadora de Cuotas"];
 
 /**
  * Componente principal para simular créditos con tarjeta de crédito.
@@ -142,60 +57,36 @@ const CreditSimulator = () => {
     setError(null);
   };
 
-/**
-   * Maneja el cambio en el campo "Monto Total" y formatea el valor.
-   */
-const handleMontoChange = (e) => {
-  actualizar(setMontoTotal)(formatNumber(e.target.value));
-};
-
   /**
    * Al elegir un banco, llena la tasa mensual con su tasa plena.
    */
-  const handleBancoChange = (e) => {
-    const nombre = e.target.value;
+  const handleBancoChange = ({ nombre, tasaMV }) => {
     setBanco(nombre);
-    const seleccionado = tasasBancos.bancos.find((b) => b.nombre === nombre);
-    if (seleccionado) {
-      actualizar(setTasaInteres)(seleccionado.tasaMV.toFixed(4));
-    }
+    actualizar(setTasaInteres)(tasaMV.toFixed(4));
   };
 
   /**
    * Si la tasa se edita a mano, deja de corresponder al banco elegido.
    */
-  const handleTasaChange = (e) => {
+  const handleTasaChange = (value) => {
     setBanco("");
-    actualizar(setTasaInteres)(e.target.value);
+    actualizar(setTasaInteres)(value);
   };
 
-
- /**
-   * Maneja el envío del formulario y calcula el plan de pagos.
+  /**
+   * Valida los datos y calcula el plan de pagos.
    */
- const handleSubmit = (e) => {
-  e.preventDefault();
+  const handleCalcular = () => {
+    Keyboard.dismiss();
 
-  // Elimina los puntos antes de realizar cálculos
-  const montoTotalParsed = parseFloat(montoTotal.replace(/\./g, ''));
-  const numCuotasParsed = Number(numCuotas);
-  const tasaInteresParsed = parseFloat(tasaInteres);
+    const monto = Number(montoTotal.replace(/\./g, ""));
+    const cuotas = parseDecimal(numCuotas);
+    const tasa = parseDecimal(tasaInteres);
 
-  const mensajeError = validar(montoTotalParsed, numCuotasParsed, tasaInteresParsed);
-  if (mensajeError) {
+    const mensajeError = validar(monto, cuotas, tasa);
     setError(mensajeError);
-    setPlanPagos(null);
-    return;
-  }
-
-  const plan = calcularCuotas(
-    montoTotalParsed,
-    numCuotasParsed,
-    tasaInteresParsed
-  );
-  setError(null);
-  setPlanPagos(plan);
-};
+    setPlanPagos(mensajeError ? null : calcularCuotas(monto, cuotas, tasa));
+  };
 
   /**
    * Limpia el formulario y el plan de pagos.
@@ -209,159 +100,98 @@ const handleMontoChange = (e) => {
     setError(null);
   };
 
-  const superaUsura = usura && parseFloat(tasaInteres) > usura.usuraMV;
-
-  const totalPagado = planPagos?.reduce((acc, c) => acc + c.valorCuota, 0) ?? 0;
-  const totalIntereses = planPagos?.reduce((acc, c) => acc + c.intereses, 0) ?? 0;
+  const superaUsura = usura && parseDecimal(tasaInteres) > usura.usuraMV;
 
   return (
-    <div className="credit-simulator">
-      <ReactTypingEffect
-        className="typing-header"
-        text={["Simulador de Crédito", "Calculadora de Cuotas"]}
-        speed={150}
-        eraseSpeed={80}
-        typingDelay={300}
-      />
-      <br/>
-      <br/>
-      <form onSubmit={handleSubmit} noValidate>
-        <div>
-          <label htmlFor="montoTotal">Monto Total:</label>
-          <input
-            id="montoTotal"
-            type="text"
-            inputMode="numeric"
-            value={montoTotal}
-            onChange={handleMontoChange}
-            placeholder="Ingresa el monto de la compra"
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="numCuotas">Número de Cuotas:</label>
-          <input
-            id="numCuotas"
-            type="number"
-            min="1"
-            step="1"
-            value={numCuotas}
-            placeholder="Ingresa el número de cuotas"
-            onChange={(e) => actualizar(setNumCuotas)(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="banco">Banco (opcional):</label>
-          <select
-            id="banco"
-            value={banco}
+    <View style={styles.tarjeta}>
+      <TituloAnimado textos={TITULOS} />
+
+      <View style={styles.formulario}>
+        <Campo
+          etiqueta="Monto Total"
+          inputMode="numeric"
+          value={montoTotal}
+          onChangeText={(value) => actualizar(setMontoTotal)(formatNumber(value))}
+          onSubmitEditing={handleCalcular}
+          placeholder="Ingresa el monto de la compra"
+        />
+        <Campo
+          etiqueta="Número de Cuotas"
+          inputMode="numeric"
+          // Hasta 999 cuotas: una tabla más larga bloquearía el teléfono
+          maxLength={3}
+          value={numCuotas}
+          onChangeText={actualizar(setNumCuotas)}
+          onSubmitEditing={handleCalcular}
+          placeholder="Ingresa el número de cuotas"
+        />
+        <View>
+          <SelectorBanco
+            estado={tasasBancos.estado}
+            bancos={tasasBancos.bancos}
+            banco={banco}
             onChange={handleBancoChange}
-            disabled={tasasBancos.estado !== "ok"}
-          >
-            <option value="">
-              {tasasBancos.estado === "cargando"
-                ? "Cargando tasas de los bancos..."
-                : tasasBancos.estado === "error"
-                ? "No se pudieron cargar las tasas; ingrésala a mano"
-                : "Selecciona un banco para usar su tasa"}
-            </option>
-            {tasasBancos.estado === "ok" &&
-              tasasBancos.bancos.map((b) => (
-                <option key={b.nombre} value={b.nombre}>
-                  {b.nombre} — {b.tasaMV.toFixed(4)} % M.V. ({b.tasaEA.toFixed(2)} % E.A.)
-                </option>
-              ))}
-          </select>
-          {tasasBancos.estado === "ok" && (
-            <small className="nota">
-              Tasa plena de tarjetas de crédito de personas naturales: la más alta
-              que el banco reportó a la Superintendencia Financiera (corte{" "}
-              {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas
-              promocionales pueden tener una tasa menor; revisa tu extracto.
-            </small>
-          )}
-        </div>
-        <div>
-          <label htmlFor="tasaInteres">Tasa de Interés Mensual (%):</label>
-          <input
-            id="tasaInteres"
-            type="number"
-            min="0"
-            step="any"
-            value={tasaInteres}
-            placeholder="Ingresa la tasa de interés mensual (m.v). Ejemplo: 2.06"
-            onChange={handleTasaChange}
-            required
           />
-        </div>
-        {usura && (
-          <small className={superaUsura ? "nota aviso" : "nota"}>
-            {superaUsura
-              ? `Esta tasa supera la tasa de usura vigente (${usura.usuraMV.toFixed(2)} % M.V.), el máximo legal que se puede cobrar.`
-              : `Tasa de usura vigente: ${usura.usuraMV.toFixed(2)} % M.V. (${usura.usuraEA.toFixed(2)} % E.A.), válida hasta el ${formatFecha(usura.vigenciaHasta)}.`}
-          </small>
-        )}
+          {tasasBancos.estado === "ok" && (
+            <Text style={styles.nota}>
+              Tasa plena de tarjetas de crédito de personas naturales: la más alta que el
+              banco reportó a la Superintendencia Financiera (corte{" "}
+              {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas promocionales pueden
+              tener una tasa menor; revisa tu extracto.
+            </Text>
+          )}
+        </View>
+        <View>
+          <Campo
+            etiqueta="Tasa de Interés Mensual (%)"
+            inputMode="decimal"
+            value={tasaInteres}
+            onChangeText={handleTasaChange}
+            onSubmitEditing={handleCalcular}
+            placeholder="Tasa mensual (M.V.). Ejemplo: 2.06"
+          />
+          {usura && (
+            <Text style={[styles.nota, superaUsura && styles.aviso]}>
+              {superaUsura
+                ? `Esta tasa supera la tasa de usura vigente (${usura.usuraMV.toFixed(2)} % M.V.), el máximo legal que se puede cobrar.`
+                : `Tasa de usura vigente: ${usura.usuraMV.toFixed(2)} % M.V. (${usura.usuraEA.toFixed(2)} % E.A.), válida hasta el ${formatFecha(usura.vigenciaHasta)}.`}
+            </Text>
+          )}
+        </View>
         {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
+          <View role="alert" aria-live="assertive" style={styles.error}>
+            <Text style={styles.errorTexto}>{error}</Text>
+          </View>
         )}
-        <div className="acciones">
-          <button type="submit">
-            <LuCalculator aria-hidden="true" /> Calcular
-          </button>
-          <button type="button" className="secundario" onClick={handleReset}>
-            Limpiar
-          </button>
-        </div>
-      </form>
+        <View style={styles.acciones}>
+          <Boton
+            titulo="Calcular"
+            icono={<Lucide name="calculator" size={16} color={colores.texto} />}
+            onPress={handleCalcular}
+          />
+          <Boton titulo="Limpiar" secundario onPress={handleReset} />
+        </View>
+      </View>
 
-      {planPagos && (
-        <div>
-          <h2>Plan de Pagos</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Cuota</th>
-                <th>Valor Cuota</th>
-                <th>Abono a Capital</th>
-                <th>Intereses</th>
-                <th>Saldo</th>
-              </tr>
-            </thead>
-            <tbody>
-            {planPagos.map((cuota) => (
-              <tr key={cuota.cuota}>
-                <td>{cuota.cuota}</td>
-                <td>{formatMoneda(cuota.valorCuota)}</td>
-                <td>{formatMoneda(cuota.abonoCapital)}</td>
-                <td>{formatMoneda(cuota.intereses)}</td>
-                <td>{formatMoneda(cuota.saldo)}</td>
-              </tr>
-            ))}
-          </tbody>
-
-          </table>
-
-          <dl className="resumen">
-            <div>
-              <dt>Total pagado</dt>
-              <dd>{formatMoneda(totalPagado)}</dd>
-            </div>
-            <div>
-              <dt>Total intereses</dt>
-              <dd>{formatMoneda(totalIntereses)}</dd>
-            </div>
-            <div>
-              <dt>Cuota promedio</dt>
-              <dd>{formatMoneda(Math.round(totalPagado / planPagos.length))}</dd>
-            </div>
-          </dl>
-        </div>
-      )}
-    </div>
+      {planPagos && <PlanPagos plan={planPagos} />}
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  tarjeta: { ...estiloTarjeta, maxWidth: 1080 },
+  formulario: { gap: 20 },
+  nota: { marginTop: 5, fontFamily: fuente, fontSize: 12.8, color: colores.textoTenue },
+  aviso: { color: colores.aviso },
+  error: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: colores.error,
+    borderRadius: 5,
+    backgroundColor: "rgba(224, 108, 117, 0.1)",
+  },
+  errorTexto: { fontFamily: fuente, fontSize: 16, color: colores.error },
+  acciones: { flexDirection: "row", gap: 10 },
+});
 
 export default CreditSimulator;

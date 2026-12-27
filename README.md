@@ -1,13 +1,14 @@
 # Simulador de Crédito
 
-Simulador de cuotas para compras con tarjeta de crédito. Ingresas el monto de la compra, el número de cuotas y la tasa de interés mensual, y obtienes el plan de pagos mes a mes con el total pagado y el total de intereses.
+Simulador de cuotas para compras con tarjeta de crédito, para iOS, Android y web desde un solo código con Expo. Ingresas el monto de la compra, el número de cuotas y la tasa de interés mensual, y obtienes el plan de pagos mes a mes con el total pagado y el total de intereses.
 
 ## Funcionalidades
 
 - Plan de pagos con valor de cada cuota, abono a capital, intereses y saldo.
 - Resumen con el total pagado, el total de intereses y la cuota promedio.
 - Montos con puntos de miles mientras escribes (por ejemplo, `1.200.000`).
-- Validación de datos: el monto debe ser mayor que 0, las cuotas un entero de 1 o más y la tasa no puede ser negativa.
+- Validación de datos: el monto debe ser mayor que 0, las cuotas un entero de 1 a 999 y la tasa no puede ser negativa.
+- La tasa se puede escribir con coma o con punto decimal.
 - Botón para limpiar el formulario.
 - Cuadro informativo que explica cómo se calcula cada cuota.
 - Selector de banco que llena la tasa con la tasa plena de tarjetas de crédito de esa entidad.
@@ -15,7 +16,7 @@ Simulador de cuotas para compras con tarjeta de crédito. Ingresas el monto de l
 
 ## Datos de tasas
 
-Las tasas se consultan al cargar la página desde el portal de datos abiertos [datos.gov.co](https://www.datos.gov.co), con información de la Superintendencia Financiera. No requieren clave.
+Las tasas se consultan al abrir la app desde el portal de datos abiertos [datos.gov.co](https://www.datos.gov.co), con información de la Superintendencia Financiera. No requieren clave.
 
 | Dato | Dataset | Actualización |
 |---|---|---|
@@ -45,6 +46,7 @@ Si la compra es a 1 cuota, no se cobran intereses. Los valores se redondean a pe
 
 - [Node.js](https://nodejs.org/) (probado con la versión 24)
 - [pnpm](https://pnpm.io/) 12 (el proyecto fija la versión en `packageManager`; con Corepack se usa automáticamente: `corepack enable`)
+- Para verla en el teléfono: [Expo Go](https://expo.dev/go) con soporte para el SDK 58, o un simulador de iOS (Xcode) o emulador de Android (Android Studio)
 
 ## Instalación y uso
 
@@ -53,37 +55,56 @@ pnpm install
 pnpm start
 ```
 
-La app se abre en [http://localhost:3000](http://localhost:3000) y se recarga sola al guardar cambios.
+En la terminal, presiona `w` para abrir la web, `i` para el simulador de iOS o `a` para el emulador de Android. Para usar tu teléfono, conéctalo a la misma red Wi-Fi y escanea el código QR.
 
 ## Scripts
 
 | Comando | Descripción |
 |---|---|
-| `pnpm start` | Inicia el servidor de desarrollo. |
+| `pnpm start` | Inicia el servidor de desarrollo para todas las plataformas. |
+| `pnpm web` | Inicia el servidor y abre la versión web en [http://localhost:8081](http://localhost:8081). |
+| `pnpm ios` / `pnpm android` | Inicia el servidor y abre la app en el simulador o emulador. |
 | `pnpm test` | Ejecuta los tests en modo interactivo. |
-| `pnpm build` | Genera la versión de producción en la carpeta `build/`. |
+| `pnpm test:ci` | Ejecuta los tests una sola vez. |
+| `pnpm build:web` | Genera la versión web de producción en la carpeta `dist/`. |
 
 ## Estructura
 
 ```
+index.js                           # Punto de entrada
+app.json                           # Configuración de Expo (nombre, iconos, splash)
+assets/                            # Iconos de la app móvil
+public/                            # HTML, manifest e iconos de la web
 src/
-├── App.js                         # Composición de la página
-├── App.css                        # Estilos
-├── App.test.js                    # Tests
+├── App.js                         # Composición de la pantalla
+├── tema.js                        # Colores, fuentes y estilos compartidos
 ├── components/
-│   ├── CreditSimulator.js         # Formulario, cálculo y plan de pagos
+│   ├── CreditSimulator.js         # Formulario y estado
+│   ├── Campo.js                   # Campo de texto con etiqueta
+│   ├── SelectorBanco.js           # Lista de bancos con su tasa
+│   ├── Boton.js                   # Botón del formulario
+│   ├── PlanPagos.js               # Tabla y resumen
+│   ├── TituloAnimado.js           # Título con efecto de escritura
 │   ├── InfoPagos.js               # Cuadro "Información de Pagos"
 │   ├── Footer.js                  # Autor y enlaces de contacto
-│   └── ParticlesBackground.js     # Fondo animado de partículas
-└── services/
-    └── tasas.js                   # Consultas a datos.gov.co
+│   ├── ParticlesBackground.js     # Fondo de partículas en iOS y Android
+│   └── ParticlesBackground.web.js # Fondo de partículas en web (canvas)
+├── hooks/
+│   └── useReducirMovimiento.js    # Preferencia de reducir animaciones
+├── services/
+│   └── tasas.js                   # Consultas a datos.gov.co
+└── utils/
+    └── credito.js                 # Cálculo, formato y validación
 ```
+
+Los tests están junto a cada archivo, con el sufijo `.test.js`.
 
 ## Tecnologías
 
-- [React 18](https://react.dev/) con [Create React App](https://create-react-app.dev/)
-- [react-icons](https://react-icons.github.io/react-icons/)
-- [react-typing-effect](https://www.npmjs.com/package/react-typing-effect)
+- [Expo](https://expo.dev/) SDK 58 y [React Native](https://reactnative.dev/) 0.88
+- [React Native for Web](https://necolas.github.io/react-native-web/) y [React 19](https://react.dev/)
+- [React Native Vector Icons](https://github.com/oblador/react-native-vector-icons) (Lucide y FontAwesome)
+- [Jest](https://jestjs.io/) y [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)
 
 ## Autor
 
