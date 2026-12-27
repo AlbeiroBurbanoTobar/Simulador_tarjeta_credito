@@ -1,6 +1,6 @@
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
-import { colores, estiloTarjeta, fuente } from "../tema";
+import { ANCHO_PAGINA, colores, tipografia } from "../tema";
 
 // TODO: completar los enlaces que están vacíos; los que no tengan URL no se muestran
 const REDES = [
@@ -26,51 +26,58 @@ const propsEnlace = (url) =>
  * Pie de página con el autor y sus redes.
  */
 const Footer = () => (
-  <View style={styles.tarjeta}>
-    <Text role="heading" aria-level={2} style={styles.titulo}>
-      Desarrollado por:
-    </Text>
-    <Text style={styles.autor}>Albeiro J. Burbano Tobar</Text>
-    <Text style={styles.redesTitulo}>Encuéntrame en:</Text>
-    <View style={styles.redes}>
-      {REDES.filter((red) => red.url).map(({ nombre, icono, url }) => (
-        <Pressable
-          key={nombre}
-          role="link"
-          aria-label={nombre}
-          hitSlop={8}
-          {...propsEnlace(url)}
-        >
-          {({ pressed, hovered }) => (
-            <FontAwesome
-              name={icono}
-              size={26}
-              color={pressed || hovered ? colores.acento : colores.texto}
-            />
-          )}
-        </Pressable>
-      ))}
+  <View role="contentinfo" style={styles.pie}>
+    <View style={styles.contenido}>
+      <View>
+        <Text role="heading" aria-level={2} style={styles.rotulo}>
+          Desarrollado por
+        </Text>
+        <Text style={tipografia.etiqueta}>Albeiro J. Burbano Tobar</Text>
+      </View>
+      <View>
+        <Text style={styles.rotulo}>Encuéntrame en</Text>
+        <View style={styles.redes}>
+          {REDES.filter((red) => red.url).map(({ nombre, icono, url }) => (
+            <Pressable
+              key={nombre}
+              role="link"
+              aria-label={nombre}
+              hitSlop={8}
+              style={styles.enlace}
+              {...propsEnlace(url)}
+            >
+              {({ pressed, hovered }) => {
+                const color = pressed || hovered ? colores.acento : colores.texto;
+                return (
+                  <>
+                    <FontAwesome name={icono} size={16} color={color} />
+                    <Text style={[tipografia.nota, { color }]}>{nombre}</Text>
+                  </>
+                );
+              }}
+            </Pressable>
+          ))}
+        </View>
+      </View>
     </View>
   </View>
 );
 
 const styles = StyleSheet.create({
-  tarjeta: { ...estiloTarjeta, maxWidth: 440, marginTop: 30, alignItems: "center" },
-  titulo: {
-    marginVertical: 10,
-    fontFamily: fuente,
-    fontSize: 19,
-    fontWeight: "bold",
-    color: colores.texto,
+  // Fondo liso: la cuadrícula no se muestra en el pie
+  pie: { paddingVertical: 40, paddingHorizontal: 16, backgroundColor: colores.lienzo },
+  contenido: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignSelf: "center",
+    gap: 32,
+    width: "100%",
+    maxWidth: ANCHO_PAGINA,
   },
-  autor: { marginVertical: 12, fontFamily: fuente, fontSize: 16, color: "#aaa" },
-  redesTitulo: {
-    marginVertical: 12,
-    fontFamily: fuente,
-    fontSize: 14.4,
-    color: colores.texto,
-  },
-  redes: { flexDirection: "row", gap: 16 },
+  rotulo: { ...tipografia.rotulo, marginBottom: 16, color: colores.texto },
+  redes: { flexDirection: "row", gap: 24 },
+  enlace: { flexDirection: "row", alignItems: "center", gap: 8 },
 });
 
 export default Footer;

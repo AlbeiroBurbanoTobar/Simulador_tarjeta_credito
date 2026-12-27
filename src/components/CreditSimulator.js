@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Lucide } from "@react-native-vector-icons/lucide";
+import Aviso from "./Aviso";
 import Boton from "./Boton";
 import Campo from "./Campo";
 import PlanPagos from "./PlanPagos";
@@ -14,7 +15,13 @@ import {
   parseDecimal,
   validar,
 } from "../utils/credito";
-import { colores, estiloTarjeta, fuente } from "../tema";
+import {
+  ANCHO_ESCRITORIO,
+  ANCHO_TABLETA,
+  colores,
+  estiloTarjeta,
+  tipografia,
+} from "../tema";
 
 const TITULOS = ["Simulador de Crédito", "Calculadora de Cuotas"];
 
@@ -22,6 +29,10 @@ const TITULOS = ["Simulador de Crédito", "Calculadora de Cuotas"];
  * Componente principal para simular créditos con tarjeta de crédito.
  */
 const CreditSimulator = () => {
+  const { width } = useWindowDimensions();
+  const tableta = width > ANCHO_TABLETA;
+  const escritorio = width > ANCHO_ESCRITORIO;
+  const separacion = tableta ? 80 : 40;
   const [montoTotal, setMontoTotal] = useState("");
   const [numCuotas, setNumCuotas] = useState("");
   const [tasaInteres, setTasaInteres] = useState("");
@@ -103,73 +114,92 @@ const CreditSimulator = () => {
   const superaUsura = usura && parseDecimal(tasaInteres) > usura.usuraMV;
 
   return (
-    <View style={styles.tarjeta}>
-      <TituloAnimado textos={TITULOS} />
+    <View style={{ gap: separacion }}>
+      <View style={[styles.portada, escritorio && styles.portadaEscritorio]}>
+        <View style={escritorio && styles.columna}>
+          <Text style={styles.rotulo}>Tarjeta de crédito</Text>
+          <TituloAnimado textos={TITULOS} />
+          <Text style={styles.descripcion}>
+            Calcula cuánto pagarás cada mes por una compra y cuánto de eso son
+            intereses, con las tasas que reportan los bancos en Colombia.
+          </Text>
+        </View>
 
-      <View style={styles.formulario}>
-        <Campo
-          etiqueta="Monto Total"
-          inputMode="numeric"
-          value={montoTotal}
-          onChangeText={(value) => actualizar(setMontoTotal)(formatNumber(value))}
-          onSubmitEditing={handleCalcular}
-          placeholder="Ingresa el monto de la compra"
-        />
-        <Campo
-          etiqueta="Número de Cuotas"
-          inputMode="numeric"
-          // Hasta 999 cuotas: una tabla más larga bloquearía el teléfono
-          maxLength={3}
-          value={numCuotas}
-          onChangeText={actualizar(setNumCuotas)}
-          onSubmitEditing={handleCalcular}
-          placeholder="Ingresa el número de cuotas"
-        />
-        <View>
-          <SelectorBanco
-            estado={tasasBancos.estado}
-            bancos={tasasBancos.bancos}
-            banco={banco}
-            onChange={handleBancoChange}
-          />
-          {tasasBancos.estado === "ok" && (
-            <Text style={styles.nota}>
-              Tasa plena de tarjetas de crédito de personas naturales: la más alta que el
-              banco reportó a la Superintendencia Financiera (corte{" "}
-              {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas promocionales pueden
-              tener una tasa menor; revisa tu extracto.
-            </Text>
-          )}
-        </View>
-        <View>
+        <View
+          style={[
+            styles.tarjeta,
+            { padding: tableta ? 24 : 16 },
+            escritorio && styles.columna,
+          ]}
+        >
           <Campo
-            etiqueta="Tasa de Interés Mensual (%)"
-            inputMode="decimal"
-            value={tasaInteres}
-            onChangeText={handleTasaChange}
+            etiqueta="Monto Total"
+            inputMode="numeric"
+            value={montoTotal}
+            onChangeText={(value) => actualizar(setMontoTotal)(formatNumber(value))}
             onSubmitEditing={handleCalcular}
-            placeholder="Tasa mensual (M.V.). Ejemplo: 2.06"
+            placeholder="Ingresa el monto de la compra"
           />
-          {usura && (
-            <Text style={[styles.nota, superaUsura && styles.aviso]}>
-              {superaUsura
-                ? `Esta tasa supera la tasa de usura vigente (${usura.usuraMV.toFixed(2)} % M.V.), el máximo legal que se puede cobrar.`
-                : `Tasa de usura vigente: ${usura.usuraMV.toFixed(2)} % M.V. (${usura.usuraEA.toFixed(2)} % E.A.), válida hasta el ${formatFecha(usura.vigenciaHasta)}.`}
-            </Text>
-          )}
-        </View>
-        {error && (
-          <View role="alert" aria-live="assertive" style={styles.error}>
-            <Text style={styles.errorTexto}>{error}</Text>
+          <Campo
+            etiqueta="Número de Cuotas"
+            inputMode="numeric"
+            // Hasta 999 cuotas: una tabla más larga bloquearía el teléfono
+            maxLength={3}
+            value={numCuotas}
+            onChangeText={actualizar(setNumCuotas)}
+            onSubmitEditing={handleCalcular}
+            placeholder="Ingresa el número de cuotas"
+          />
+          <View>
+            <SelectorBanco
+              estado={tasasBancos.estado}
+              bancos={tasasBancos.bancos}
+              banco={banco}
+              onChange={handleBancoChange}
+            />
+            {tasasBancos.estado === "ok" && (
+              <Text style={styles.nota}>
+                Tasa plena de tarjetas de crédito de personas naturales: la más alta que
+                el banco reportó a la Superintendencia Financiera (corte{" "}
+                {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas promocionales
+                pueden tener una tasa menor; revisa tu extracto.
+              </Text>
+            )}
           </View>
-        )}
-        <View style={styles.acciones}>
-          <Boton
-            titulo="Calcular"
-            icono={<Lucide name="calculator" size={16} color={colores.texto} />}
-            onPress={handleCalcular}
-          />
-          <Boton titulo="Limpiar" secundario onPress={handleReset} />
+          <View>
+            <Campo
+              etiqueta="Tasa de Interés Mensual (%)"
+              inputMode="decimal"
+              value={tasaInteres}
+              onChangeText={handleTasaChange}
+              onSubmitEditing={handleCalcular}
+              placeholder="Tasa mensual (M.V.). Ejemplo: 2.06"
+            />
+            {usura &&
+              (superaUsura ? (
+                <Aviso
+                  icono="triangle-alert"
+                  texto={`Esta tasa supera la tasa de usura vigente (${usura.usuraMV.toFixed(2)} % M.V.), el máximo legal que se puede cobrar.`}
+                />
+              ) : (
+                <Text style={styles.nota}>
+                  {`Tasa de usura vigente: ${usura.usuraMV.toFixed(2)} % M.V. (${usura.usuraEA.toFixed(2)} % E.A.), válida hasta el ${formatFecha(usura.vigenciaHasta)}.`}
+                </Text>
+              ))}
+          </View>
+          {error && (
+            <View role="alert" aria-live="assertive">
+              <Aviso icono="circle-alert" texto={error} />
+            </View>
+          )}
+          <View style={styles.acciones}>
+            <Boton
+              titulo="Calcular"
+              icono={<Lucide name="calculator" size={16} color={colores.lienzo} />}
+              onPress={handleCalcular}
+            />
+            <Boton titulo="Limpiar" secundario onPress={handleReset} />
+          </View>
         </View>
       </View>
 
@@ -179,19 +209,19 @@ const CreditSimulator = () => {
 };
 
 const styles = StyleSheet.create({
-  tarjeta: { ...estiloTarjeta, maxWidth: 1080 },
-  formulario: { gap: 20 },
-  nota: { marginTop: 5, fontFamily: fuente, fontSize: 12.8, color: colores.textoTenue },
-  aviso: { color: colores.aviso },
-  error: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: colores.error,
-    borderRadius: 5,
-    backgroundColor: "rgba(224, 108, 117, 0.1)",
+  portada: { gap: 32 },
+  portadaEscritorio: { flexDirection: "row", alignItems: "flex-start", gap: 64 },
+  columna: { flex: 1 },
+  rotulo: { ...tipografia.rotulo, marginBottom: 24 },
+  descripcion: {
+    ...tipografia.cuerpo,
+    maxWidth: 480,
+    marginTop: 16,
+    color: colores.textoSuave,
   },
-  errorTexto: { fontFamily: fuente, fontSize: 16, color: colores.error },
-  acciones: { flexDirection: "row", gap: 10 },
+  tarjeta: { ...estiloTarjeta, gap: 24 },
+  nota: { ...tipografia.nota, marginTop: 8 },
+  acciones: { flexDirection: "row", gap: 8 },
 });
 
 export default CreditSimulator;

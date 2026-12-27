@@ -14,6 +14,8 @@
     "test:ci": "jest"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-vector-icons/fontawesome": "^14.0.2",
     "@react-native-vector-icons/lucide": "^14.0.2",
@@ -39,7 +41,7 @@
     "preset": "jest-expo",
     "testTimeout": 20000,
     "transformIgnorePatterns": [
-      "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@react-native-vector-icons/.*))"
+      "node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|@react-native-vector-icons/.*))"
     ]
   }
 }

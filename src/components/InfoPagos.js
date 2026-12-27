@@ -1,6 +1,6 @@
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Lucide } from "@react-native-vector-icons/lucide";
-import { ANCHO_ESCRITORIO, colores, estiloTarjeta, fuente } from "../tema";
+import { ANCHO_TABLETA, colores, estiloTarjeta, tipografia } from "../tema";
 
 const ITEMS = [
   {
@@ -31,32 +31,26 @@ const ITEMS = [
  */
 const InfoPagos = () => {
   const { width } = useWindowDimensions();
-  const grande = width > ANCHO_ESCRITORIO;
+  const tableta = width > ANCHO_TABLETA;
 
   return (
-    <View style={styles.tarjeta}>
-      <View style={styles.encabezado}>
-        <Lucide name="info" size={22} color={colores.texto} />
-        <Text
-          role="heading"
-          aria-level={2}
-          style={[styles.titulo, { fontSize: grande ? 24 : 19 }]}
-        >
-          Información de Pagos
-        </Text>
-      </View>
+    <View>
+      <Text style={styles.rotulo}>Cómo funciona</Text>
+      <Text
+        role="heading"
+        aria-level={2}
+        style={tableta ? tipografia.titulo : tipografia.subtitulo}
+      >
+        Información de Pagos
+      </Text>
       <View style={styles.lista}>
         {ITEMS.map(({ icono, titulo, texto }) => (
-          <View key={titulo} style={[styles.item, { flexBasis: grande ? "45%" : "100%" }]}>
-            <View style={styles.icono}>
-              <Lucide name={icono} size={21} color={colores.texto} />
-            </View>
-            <View style={styles.cuerpo}>
-              <Text role="heading" aria-level={3} style={styles.itemTitulo}>
-                {titulo}
-              </Text>
-              <Text style={styles.itemTexto}>{texto}</Text>
-            </View>
+          <View key={titulo} style={[styles.item, { flexBasis: tableta ? "40%" : "100%" }]}>
+            <Lucide name={icono} size={24} color={colores.acento} />
+            <Text role="heading" aria-level={3} style={styles.itemTitulo}>
+              {titulo}
+            </Text>
+            <Text style={tipografia.nota}>{texto}</Text>
           </View>
         ))}
       </View>
@@ -65,44 +59,10 @@ const InfoPagos = () => {
 };
 
 const styles = StyleSheet.create({
-  tarjeta: { ...estiloTarjeta, maxWidth: 840 },
-  encabezado: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    backgroundColor: "#000",
-  },
-  titulo: { flexShrink: 1, fontFamily: fuente, fontWeight: "bold", color: colores.texto },
-  lista: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    rowGap: 20,
-    columnGap: 30,
-    paddingHorizontal: 10,
-  },
-  item: { flexGrow: 1, flexShrink: 1, flexDirection: "row", gap: 15 },
-  icono: {
-    alignItems: "center",
-    justifyContent: "center",
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#3a3a3a",
-  },
-  cuerpo: { flex: 1 },
-  itemTitulo: {
-    marginBottom: 4,
-    fontFamily: fuente,
-    fontSize: 16,
-    fontWeight: "bold",
-    color: colores.texto,
-  },
-  itemTexto: { fontFamily: fuente, fontSize: 14.4, color: colores.textoSuave },
+  rotulo: { ...tipografia.rotulo, marginBottom: 24 },
+  lista: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 32 },
+  item: { ...estiloTarjeta, width: "auto", flexGrow: 1, padding: 24 },
+  itemTitulo: { ...tipografia.destacado, marginTop: 16, marginBottom: 4 },
 });
 
 export default InfoPagos;

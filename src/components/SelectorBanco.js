@@ -1,9 +1,17 @@
 import { useState } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { estilosCampo } from "./Campo";
-import { colores, fuente } from "../tema";
+import { ANCHO_TABLETA, colores, RADIO, tipografia } from "../tema";
 
 const TEXTOS = {
   cargando: "Cargando tasas de los bancos...",
@@ -21,6 +29,8 @@ const describirTasa = (b) =>
 const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
   const [abierto, setAbierto] = useState(false);
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const grande = width > ANCHO_TABLETA;
   const elegido = bancos.find((b) => b.nombre === banco);
   const texto = elegido ? `${elegido.nombre} — ${describirTasa(elegido)}` : TEXTOS[estado];
   const inactivo = estado !== "ok";
@@ -28,7 +38,7 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
 
   return (
     <View>
-      <Text style={estilosCampo.etiqueta}>Banco (opcional):</Text>
+      <Text style={estilosCampo.etiqueta}>Banco (opcional)</Text>
       <Pressable
         role="button"
         aria-label={`Banco: ${texto}`}
@@ -42,7 +52,7 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
       </Pressable>
 
       <Modal visible={abierto} transparent animationType="fade" onRequestClose={cerrar}>
-        <View style={styles.capa}>
+        <View style={[styles.capa, grande && styles.capaGrande]}>
           {/* Tocar fuera cierra la lista. No es un Pressable para que no reciba el foco */}
           <View
             style={StyleSheet.absoluteFill}
@@ -50,7 +60,10 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
             onResponderRelease={cerrar}
             aria-hidden
           />
-          <View style={[styles.panel, { paddingBottom: 10 + insets.bottom }]}>
+          <View style={[
+              styles.panel,
+              grande ? styles.panelGrande : { paddingBottom: 8 + insets.bottom },
+            ]}>
             <View style={styles.encabezado}>
               <Text role="heading" style={styles.titulo}>
                 Selecciona un banco
@@ -77,8 +90,13 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
                     (pressed || hovered || item.nombre === banco) && styles.opcionActiva,
                   ]}
                 >
-                  <Text style={styles.nombre}>{item.nombre}</Text>
-                  <Text style={styles.tasa}>{describirTasa(item)}</Text>
+                  <View style={styles.datos}>
+                    <Text style={tipografia.destacado}>{item.nombre}</Text>
+                    <Text style={tipografia.nota}>{describirTasa(item)}</Text>
+                  </View>
+                  {item.nombre === banco && (
+                    <Lucide name="check" size={18} color={colores.acento} />
+                  )}
                 </Pressable>
               )}
             />
@@ -90,35 +108,45 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
 };
 
 const styles = StyleSheet.create({
-  selector: { flexDirection: "row", alignItems: "center", gap: 10 },
-  texto: { flex: 1, fontFamily: fuente, fontSize: 16, color: colores.texto },
-  inactivo: { color: colores.textoInactivo },
+  selector: { flexDirection: "row", alignItems: "center", gap: 8 },
+  texto: { ...tipografia.cuerpo, flex: 1 },
+  inactivo: { color: colores.textoTenue },
   capa: {
     flex: 1,
     alignItems: "center",
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
   },
+  capaGrande: { justifyContent: "center" },
   panel: {
     width: "100%",
-    maxWidth: 600,
+    maxWidth: 560,
     maxHeight: "80%",
-    padding: 10,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: colores.borde,
+    borderTopLeftRadius: RADIO,
+    borderTopRightRadius: RADIO,
     backgroundColor: colores.tarjeta,
   },
+  panelGrande: { borderRadius: RADIO },
   encabezado: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 10,
+    padding: 16,
   },
-  titulo: { fontFamily: fuente, fontSize: 18, fontWeight: "bold", color: colores.texto },
-  opcion: { paddingVertical: 12, paddingHorizontal: 10, borderRadius: 5 },
-  opcionActiva: { backgroundColor: colores.borde },
-  nombre: { fontFamily: fuente, fontSize: 16, color: colores.texto },
-  tasa: { marginTop: 2, fontFamily: fuente, fontSize: 13, color: colores.textoSuave },
+  titulo: tipografia.subtitulo,
+  opcion: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: RADIO,
+  },
+  opcionActiva: { backgroundColor: colores.elevado },
+  datos: { flex: 1 },
 });
 
 export default SelectorBanco;

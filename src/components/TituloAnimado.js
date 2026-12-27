@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, useWindowDimensions } from "react-native";
 import { useReducirMovimiento } from "../hooks/useReducirMovimiento";
-import { ANCHO_ESCRITORIO, colores, fuenteMono } from "../tema";
+import { ANCHO_TABLETA, colores, tipografia } from "../tema";
 
 const VELOCIDAD_ESCRIBIR = 150;
 const VELOCIDAD_BORRAR = 80;
@@ -21,6 +21,7 @@ const TituloAnimado = ({ textos }) => {
     borrando: false,
   });
   const texto = textos[indice];
+  const estilo = width > ANCHO_TABLETA ? tipografia.portada : tipografia.titulo;
 
   useEffect(() => {
     if (reducirMovimiento) return undefined;
@@ -50,22 +51,17 @@ const TituloAnimado = ({ textos }) => {
       role="heading"
       aria-level={1}
       aria-label={textos[0]}
-      numberOfLines={1}
-      style={[styles.titulo, { fontSize: width > ANCHO_ESCRITORIO ? 32 : 22 }]}
+      // Reserva dos líneas para que la página no salte mientras se escribe
+      style={[estilo, { minHeight: estilo.lineHeight * 2 }]}
     >
-      {reducirMovimiento ? textos[0] : `${texto.slice(0, largo)}|`}
+      {reducirMovimiento ? textos[0] : texto.slice(0, largo)}
+      {!reducirMovimiento && <Text style={styles.cursor}>|</Text>}
     </Text>
   );
 };
 
 const styles = StyleSheet.create({
-  titulo: {
-    marginBottom: 30,
-    fontFamily: fuenteMono,
-    fontWeight: "bold",
-    color: colores.texto,
-    textAlign: "center",
-  },
+  cursor: { color: colores.acento },
 });
 
 export default TituloAnimado;

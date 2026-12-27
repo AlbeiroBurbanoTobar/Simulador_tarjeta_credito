@@ -4,15 +4,13 @@
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a0a0a" />
     <meta
       name="description"
       content="Simulador de cuotas para compras con tarjeta de crédito"
     />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
     <title>%WEB_TITLE%</title>
     <!-- Estilos base que necesita react-native-web: la página se desplaza dentro del ScrollView -->
     <style id="expo-reset">
@@ -23,12 +21,17 @@
       body {
         margin: 0;
         overflow: hidden;
-        background-color: #1e1e1e;
+        background-color: #0a0a0a;
       }
       #root {
         display: flex;
         height: 100%;
         flex: 1;
+      }
+      /* Foco con el teclado, en el color de acento */
+      :focus-visible {
+        outline: 2px solid #6798ff;
+        outline-offset: 2px;
       }
     </style>
   </head>

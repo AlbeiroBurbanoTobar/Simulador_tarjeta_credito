@@ -72,6 +72,7 @@ En la terminal, presiona `w` para abrir la web, `i` para el simulador de iOS o `
 
 ```
 index.js                           # Punto de entrada
+DESIGN.md                          # Guía de estilo visual
 app.json                           # Configuración de Expo (nombre, iconos, splash)
 assets/                            # Iconos de la app móvil
 public/                            # HTML, manifest e iconos de la web
@@ -86,9 +87,9 @@ src/
 │   ├── PlanPagos.js               # Tabla y resumen
 │   ├── TituloAnimado.js           # Título con efecto de escritura
 │   ├── InfoPagos.js               # Cuadro "Información de Pagos"
-│   ├── Footer.js                  # Autor y enlaces de contacto
-│   ├── ParticlesBackground.js     # Fondo de partículas en iOS y Android
-│   └── ParticlesBackground.web.js # Fondo de partículas en web (canvas)
+│   ├── Aviso.js                   # Mensajes de error y advertencias
+│   ├── FondoCuadricula.js         # Cuadrícula de fondo
+│   └── Footer.js                  # Autor y enlaces de contacto
 ├── hooks/
 │   └── useReducirMovimiento.js    # Preferencia de reducir animaciones
 ├── services/
@@ -104,6 +105,7 @@ Los tests están junto a cada archivo, con el sufijo `.test.js`.
 - [Expo](https://expo.dev/) SDK 58 y [React Native](https://reactnative.dev/) 0.88
 - [React Native for Web](https://necolas.github.io/react-native-web/) y [React 19](https://react.dev/)
 - [React Native Vector Icons](https://github.com/oblador/react-native-vector-icons) (Lucide y FontAwesome)
+- [Inter](https://rsms.me/inter/) y [JetBrains Mono](https://www.jetbrains.com/lp/mono/), incluidas en la app
 - [Jest](https://jestjs.io/) y [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)
 
 ## Autor
