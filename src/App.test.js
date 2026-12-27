@@ -174,3 +174,9 @@ test('si la API falla se puede ingresar la tasa a mano', async () => {
   await llenarFormulario('600000', '6', '2');
   expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
 });
+
+test('el pie enlaza la política de privacidad', async () => {
+  await renderApp();
+
+  expect(screen.getByRole('link', { name: /política de privacidad/i })).toBeOnTheScreen();
+});

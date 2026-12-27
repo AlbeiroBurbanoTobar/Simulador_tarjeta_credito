@@ -44,7 +44,7 @@ Si la compra es a 1 cuota, no se cobran intereses. Los valores se redondean a pe
 
 ## Estadísticas
 
-La versión web envía estadísticas de uso y errores a [Google Analytics](https://analytics.google.com). Se configura en `.env` con el ID de medición (`G-...`). Sin ID, o en desarrollo, no se envía nada. En iOS y Android no se envían estadísticas.
+La versión web envía estadísticas de uso y errores a [Google Analytics](https://analytics.google.com). Se configura en `.env` con el ID de medición (`G-...`). Solo se carga si la persona acepta el aviso de cookies, y se puede cambiar la decisión en el pie de página. Sin ID, o en desarrollo, no se envía nada ni se muestra el aviso. En iOS y Android no se envían estadísticas.
 
 | Evento | Cuándo | Parámetros |
 |---|---|---|
@@ -54,6 +54,8 @@ La versión web envía estadísticas de uso y errores a [Google Analytics](https
 | `exception` | Falla la página o la consulta a datos.gov.co | `description`, `fatal` |
 
 Para ver los parámetros en los informes hay que crearlos como dimensiones personalizadas en Google Analytics. El monto exacto no se envía.
+
+La política de privacidad está en `public/privacidad.html`. Si cambian los eventos o los servicios que usa la app, hay que actualizarla.
 
 ## Requisitos
 
@@ -103,6 +105,7 @@ src/
 │   ├── TituloAnimado.js           # Título con efecto de escritura
 │   ├── InfoPagos.js               # Cuadro "Información de Pagos"
 │   ├── Aviso.js                   # Mensajes de error y advertencias
+│   ├── AvisoCookies.js            # Permiso para las estadísticas (web)
 │   ├── Skeleton.js                # Barras animadas mientras cargan las tasas
 │   ├── FondoCuadricula.js         # Cuadrícula de fondo
 │   └── Footer.js                  # Autor y enlaces de contacto

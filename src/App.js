@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import AvisoCookies from "./components/AvisoCookies";
 import CreditSimulator from "./components/CreditSimulator";
 import Encabezado from "./components/Encabezado";
 import FondoCuadricula from "./components/FondoCuadricula";
 import InfoPagos from "./components/InfoPagos";
 import Footer from "./components/Footer";
+import { guardarPermiso, hayAnalitica, leerPermiso } from "./services/analitica";
 import { ANCHO_PAGINA, ANCHO_TABLETA, archivosFuentes, colores } from "./tema";
 
 const App = () => {
@@ -14,6 +17,13 @@ const App = () => {
   const [fuentesListas, errorFuentes] = useFonts(archivosFuentes);
   // En web se muestra de una vez con las fuentes de respaldo
   const mostrar = fuentesListas || errorFuentes || Platform.OS === "web";
+  const [pedirPermiso, setPedirPermiso] = useState(
+    () => hayAnalitica && leerPermiso() === null
+  );
+  const decidirCookies = (acepta) => {
+    guardarPermiso(acepta);
+    setPedirPermiso(false);
+  };
   const separacion = width > ANCHO_TABLETA ? 80 : 40;
 
   return (
@@ -35,10 +45,11 @@ const App = () => {
                 <CreditSimulator />
                 <InfoPagos />
               </View>
-              <Footer />
+              <Footer onCookies={hayAnalitica ? () => setPedirPermiso(true) : undefined} />
             </ScrollView>
           </SafeAreaView>
         )}
+        {pedirPermiso && <AvisoCookies onDecidir={decidirCookies} />}
       </View>
     </SafeAreaProvider>
   );

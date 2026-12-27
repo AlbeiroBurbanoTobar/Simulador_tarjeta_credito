@@ -11,6 +11,8 @@ const REDES = [
   { nombre: "Reddit", icono: "reddit", url: "" },
 ];
 
+export const URL_PRIVACIDAD = "https://simuladortarjeta.web.app/privacidad.html";
+
 // En web se genera un <a> real; en móvil se abre con la app que corresponda
 const propsEnlace = (url) =>
   Platform.OS === "web"
@@ -22,10 +24,26 @@ const propsEnlace = (url) =>
       }
     : { onPress: () => Linking.openURL(url).catch(() => {}) };
 
+const EnlaceTexto = ({ titulo, ...props }) => (
+  <Pressable role="link" hitSlop={8} style={styles.enlace} {...props}>
+    {({ pressed, hovered }) => (
+      <Text
+        style={[
+          tipografia.nota,
+          { color: pressed || hovered ? colores.acento : colores.texto },
+        ]}
+      >
+        {titulo}
+      </Text>
+    )}
+  </Pressable>
+);
+
 /**
- * Pie de página con el autor y sus redes.
+ * Pie de página con el autor, sus redes y los enlaces legales.
+ * @param {{onCookies?: () => void}} props - onCookies abre el aviso de cookies.
  */
-const Footer = () => (
+const Footer = ({ onCookies }) => (
   <View role="contentinfo" style={styles.pie}>
     <View style={styles.contenido}>
       <View>
@@ -59,6 +77,15 @@ const Footer = () => (
           ))}
         </View>
       </View>
+      <View>
+        <Text style={styles.rotulo}>Legal</Text>
+        <View style={styles.legal}>
+          <EnlaceTexto titulo="Política de privacidad" {...propsEnlace(URL_PRIVACIDAD)} />
+          {onCookies && (
+            <EnlaceTexto titulo="Preferencias de cookies" role="button" onPress={onCookies} />
+          )}
+        </View>
+      </View>
     </View>
   </View>
 );
@@ -77,6 +104,7 @@ const styles = StyleSheet.create({
   },
   rotulo: { ...tipografia.rotulo, marginBottom: 16, color: colores.texto },
   redes: { flexDirection: "row", gap: 24 },
+  legal: { gap: 12 },
   enlace: { flexDirection: "row", alignItems: "center", gap: 8 },
 });
 
