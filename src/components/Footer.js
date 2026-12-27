@@ -6,7 +6,7 @@ import { ANCHO_PAGINA, colores, tipografia } from "../tema";
 const REDES = [
   { nombre: "GitHub", icono: "github", url: "https://github.com/AlbeiroBurbanoTobar" },
   { nombre: "LinkedIn", icono: "linkedin", url: "" },
-  { nombre: "Correo", icono: "envelope", url: "mailto:albeirojbt@gmail.com" },
+  { nombre: "Correo", icono: "envelope", url: "mailto:aburbano@alicosoft.dev" },
   { nombre: "Stack Overflow", icono: "stack-overflow", url: "" },
   { nombre: "Reddit", icono: "reddit", url: "" },
 ];

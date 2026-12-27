@@ -135,4 +135,4 @@ Los tests están junto a cada archivo, con el sufijo `.test.js`.
 **Albeiro J. Burbano Tobar**
 
 - GitHub: [@AlbeiroBurbanoTobar](https://github.com/AlbeiroBurbanoTobar)
-- Correo: [albeirojbt@gmail.com](mailto:albeirojbt@gmail.com)
+- Correo: [aburbano@alicosoft.dev](mailto:aburbano@alicosoft.dev)
