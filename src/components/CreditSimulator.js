@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import Aviso from "./Aviso";
@@ -9,7 +9,8 @@ import SelectorBanco from "./SelectorBanco";
 import Skeleton from "./Skeleton";
 import TituloAnimado from "./TituloAnimado";
 import { registrarError, registrarEvento } from "../services/analitica";
-import { obtenerTasasBancos, obtenerTasaUsura } from "../services/tasas";
+import { actualizarTasas, obtenerTasaUsura } from "../services/tasas";
+import tasasGuardadas from "../services/tasasGuardadas.json";
 import {
   calcularCuotas,
   formatFecha,
@@ -42,20 +43,20 @@ const CreditSimulator = () => {
   const [planPagos, setPlanPagos] = useState(null);
   const [error, setError] = useState(null);
   const [banco, setBanco] = useState("");
-  // Tasas de referencia de datos.gov.co; si fallan, la tasa se ingresa a mano
-  const [tasasBancos, setTasasBancos] = useState({ estado: "cargando" });
+  // Empieza con la copia incluida en la app, para no esperar a datos.gov.co
+  const [tasasBancos, setTasasBancos] = useState(tasasGuardadas);
+  const bancoElegido = useRef(false);
   const [usura, setUsura] = useState(null);
   const [cargandoUsura, setCargandoUsura] = useState(true);
 
   useEffect(() => {
     let activo = true;
 
-    obtenerTasasBancos()
-      .then((datos) => activo && setTasasBancos({ estado: "ok", ...datos }))
-      .catch((e) => {
-        registrarError(e, "tasas de bancos");
-        if (activo) setTasasBancos({ estado: "error" });
-      });
+    actualizarTasas(tasasGuardadas, (datos) => {
+      // Con un banco ya elegido no se cambia la lista: su tasa dejaría de
+      // coincidir con la del formulario
+      if (activo && !bancoElegido.current) setTasasBancos(datos);
+    }).catch((e) => registrarError(e, "tasas de bancos"));
 
     obtenerTasaUsura()
       .then((datos) => activo && setUsura(datos))
@@ -81,6 +82,7 @@ const CreditSimulator = () => {
    */
   const handleBancoChange = ({ nombre, tasaMV }) => {
     registrarEvento("banco_seleccionado", { banco: nombre });
+    bancoElegido.current = true;
     setBanco(nombre);
     actualizar(setTasaInteres)(tasaMV.toFixed(4));
   };
@@ -173,23 +175,16 @@ const CreditSimulator = () => {
           />
           <View>
             <SelectorBanco
-              estado={tasasBancos.estado}
               bancos={tasasBancos.bancos}
               banco={banco}
               onChange={handleBancoChange}
             />
-            {tasasBancos.estado === "cargando" && (
-              // Las líneas que ocupa la nota en cada ancho de pantalla
-              <Skeleton lineas={tableta ? 3 : 5} style={styles.skeleton} />
-            )}
-            {tasasBancos.estado === "ok" && (
-              <Text style={styles.nota}>
-                Tasa plena de tarjetas de crédito de personas naturales: la más alta que
-                el banco reportó a la Superintendencia Financiera (corte{" "}
-                {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas promocionales
-                pueden tener una tasa menor; revisa tu extracto.
-              </Text>
-            )}
+            <Text style={styles.nota}>
+              Tasa plena de tarjetas de crédito de personas naturales: la más alta que
+              el banco reportó a la Superintendencia Financiera (corte{" "}
+              {formatFecha(tasasBancos.fechaCorte)}). Compras con tasas promocionales
+              pueden tener una tasa menor; revisa tu extracto.
+            </Text>
           </View>
           <View>
             <Campo
@@ -201,6 +196,7 @@ const CreditSimulator = () => {
               placeholder="Tasa mensual (M.V.). Ejemplo: 2.06"
             />
             {cargandoUsura && (
+              // Las líneas que ocupa la nota en cada ancho de pantalla
               <Skeleton lineas={tableta ? 1 : 2} style={styles.skeleton} />
             )}
             {usura &&

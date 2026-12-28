@@ -4,6 +4,9 @@
  */
 
 const API = "https://www.datos.gov.co/resource";
+// Copia que GitHub Actions actualiza a diario (.github/workflows/actualizar-tasas.yml)
+const TASAS_PUBLICADAS =
+  "https://raw.githubusercontent.com/AlbeiroBurbanoTobar/Simulador_tarjeta_credito/datos/tasas.json";
 // Tasas de interés activas por tipo de crédito – últimos dos meses (corte semanal)
 const DATASET_TASAS = "qzsc-9esp";
 // Tasa de interés bancario corriente (certificación mensual)
@@ -36,13 +39,19 @@ const consultar = async (dataset, params) => {
  * muchas compras con tasas promocionales (0 % a 0,5 % E.A.) que lo bajan muy por
  * debajo de lo que cobran en el extracto.
  *
+ * La consulta de las tasas puede tardar más de 20 segundos; la del corte, menos de
+ * uno. Por eso, si no hay un corte más nuevo se devuelven las tasas que ya se tenían.
+ *
+ * @param {{fechaCorte: string, bancos: Array}} [guardadas] - Tasas de un corte anterior.
  * @returns {Promise<{fechaCorte: string, bancos: Array<{nombre: string, tasaEA: number, tasaMV: number}>}>}
  */
-export const obtenerTasasBancos = async () => {
+export const obtenerTasasBancos = async (guardadas) => {
   const [{ corte }] = await consultar(DATASET_TASAS, {
     $select: "max(fecha_corte) as corte",
     $where: FILTRO_TARJETAS,
   });
+  const fechaCorte = corte.slice(0, 10);
+  if (guardadas?.fechaCorte >= fechaCorte) return guardadas;
 
   const filas = await consultar(DATASET_TASAS, {
     $select: "nombre_entidad, max(tasa_efectiva_promedio) as tasa_ea",
@@ -56,7 +65,41 @@ export const obtenerTasasBancos = async () => {
     return { nombre: fila.nombre_entidad, tasaEA, tasaMV: eaAMensual(tasaEA) };
   });
 
-  return { fechaCorte: corte.slice(0, 10), bancos };
+  return { fechaCorte, bancos };
+};
+
+/**
+ * Lee la copia que se publica a diario. Si no está disponible o es más antigua que
+ * las tasas incluidas en la app, devuelve las incluidas.
+ */
+const obtenerTasasPublicadas = async (guardadas) => {
+  try {
+    const respuesta = await fetch(TASAS_PUBLICADAS);
+    if (!respuesta.ok) return guardadas;
+    const publicadas = await respuesta.json();
+    const completa = publicadas.fechaCorte && publicadas.bancos?.length;
+    return completa && publicadas.fechaCorte > guardadas.fechaCorte ? publicadas : guardadas;
+  } catch {
+    return guardadas;
+  }
+};
+
+/**
+ * Obtiene las tasas del último corte. Primero entrega la copia publicada a diario, que
+ * responde rápido, y luego comprueba con datos.gov.co que no haya un corte más nuevo:
+ * así las tasas se actualizan aunque la tarea diaria se detenga.
+ *
+ * @param {{fechaCorte: string, bancos: Array}} guardadas - Tasas incluidas en la app.
+ * @param {(tasas: {fechaCorte: string, bancos: Array}) => void} alActualizar - Recibe
+ *   las tasas cada vez que hay unas más recientes.
+ * @returns {Promise<void>} Falla si no se pudo comprobar el corte con datos.gov.co.
+ */
+export const actualizarTasas = async (guardadas, alActualizar) => {
+  const publicadas = await obtenerTasasPublicadas(guardadas);
+  if (publicadas !== guardadas) alActualizar(publicadas);
+
+  const ultimas = await obtenerTasasBancos(publicadas);
+  if (ultimas !== publicadas) alActualizar(ultimas);
 };
 
 /**

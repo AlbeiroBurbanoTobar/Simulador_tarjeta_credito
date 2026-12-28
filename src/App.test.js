@@ -1,4 +1,4 @@
-import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import App from './App';
 
 // Sin el mock, SafeAreaProvider espera medidas nativas y no muestra nada
@@ -6,8 +6,24 @@ jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default
 );
 
+// Copia de un corte anterior al que responde la API
+jest.mock('./services/tasasGuardadas.json', () => ({
+  fechaCorte: '2026-10-02',
+  bancos: [{ nombre: 'Banco Guardado', tasaEA: 12.6825, tasaMV: 1 }],
+}));
+
 // Respuestas simuladas de datos.gov.co para no depender de la red
 const respuestaApi = (url) => {
+  // Copia que se publica a diario
+  if (url.includes('raw.githubusercontent.com')) {
+    return {
+      fechaCorte: '2026-10-09',
+      bancos: [
+        { nombre: 'Banco Uno', tasaEA: 18, tasaMV: 1.3888 },
+        { nombre: 'Banco Dos', tasaEA: 28.56, tasaMV: 2.1156 },
+      ],
+    };
+  }
   if (url.includes('pare-7x5i')) {
     return [{
       vigencia_desde: '2026-10-01T00:00:00.000',
@@ -19,10 +35,7 @@ const respuestaApi = (url) => {
   if (url.includes('max%28fecha_corte%29')) {
     return [{ corte: '2026-10-09T00:00:00.000' }];
   }
-  return [
-    { nombre_entidad: 'Banco Uno', tasa_ea: '18.0' },
-    { nombre_entidad: 'Banco Dos', tasa_ea: '28.56' },
-  ];
+  throw new Error(`Consulta inesperada: ${url}`);
 };
 
 const fetchOriginal = global.fetch;
@@ -44,7 +57,7 @@ afterEach(() => {
 // Renderiza la app y espera a que carguen las tasas de referencia
 const renderApp = async () => {
   await render(<App />);
-  await screen.findByText(/elige un banco/i);
+  await screen.findByText(/corte 09\/10\/2026/i);
   await screen.findByText(/tasa de usura vigente/i);
 };
 
@@ -145,34 +158,45 @@ test('avisa cuando la tasa supera la usura', async () => {
   expect(screen.getByText(/supera la tasa de usura/i)).toBeOnTheScreen();
 });
 
-test('muestra skeletons mientras cargan las tasas y los quita al terminar', async () => {
+test('la lista de bancos está disponible sin esperar a la API', async () => {
+  global.fetch = jest.fn(() => new Promise(() => {}));
+  await render(<App />);
+
+  // Solo la nota de usura espera la respuesta
+  expect(screen.queryAllByTestId('skeleton', { includeHiddenElements: true })).toHaveLength(1);
+  expect(screen.getByText(/corte 02\/10\/2026/i)).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: /^banco:/i }));
+  await user.press(screen.getByRole('button', { name: /^banco guardado/i }));
+  expect(screen.getByLabelText(/tasa de interés/i)).toHaveDisplayValue('1.0000');
+});
+
+test('un corte nuevo no cambia la lista si ya se eligió un banco', async () => {
   const pendientes = [];
   const responder = global.fetch;
   global.fetch = jest.fn(
     (url) => new Promise((resolve) => pendientes.push(() => resolve(responder(url))))
   );
   await render(<App />);
+  await user.press(screen.getByRole('button', { name: /^banco:/i }));
+  await user.press(screen.getByRole('button', { name: /^banco guardado/i }));
 
-  // Selector de banco, su nota y la nota de usura
-  const skeletons = () => screen.queryAllByTestId('skeleton', { includeHiddenElements: true });
-  expect(skeletons()).toHaveLength(3);
-  expect(screen.getByRole('button', { name: /cargando tasas/i })).toBeDisabled();
-
-  global.fetch = responder;
   pendientes.forEach((continuar) => continuar());
-  await screen.findByText(/elige un banco/i);
   await screen.findByText(/tasa de usura vigente/i);
-  expect(skeletons()).toHaveLength(0);
+  await act(async () => {});
+
+  expect(screen.getByRole('button', { name: /^banco: banco guardado/i })).toBeOnTheScreen();
+  expect(screen.getByText(/corte 02\/10\/2026/i)).toBeOnTheScreen();
 });
 
-test('si la API falla se puede ingresar la tasa a mano', async () => {
+test('si la API falla se usan las tasas guardadas', async () => {
   global.fetch = jest.fn(() => Promise.reject(new Error('sin red')));
   await render(<App />);
+  await waitFor(() =>
+    expect(screen.queryByTestId('skeleton', { includeHiddenElements: true })).toBeNull()
+  );
 
-  expect(await screen.findByText(/no se pudieron cargar las tasas/i)).toBeOnTheScreen();
-  expect(screen.queryByTestId('skeleton', { includeHiddenElements: true })).toBeNull();
-  await llenarFormulario('600000', '6', '2');
-  expect(screen.getByText('Plan de Pagos')).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: /^banco:/i }));
+  expect(screen.getByRole('button', { name: /^banco guardado/i })).toBeOnTheScreen();
 });
 
 test('el pie enlaza la política de privacidad', async () => {

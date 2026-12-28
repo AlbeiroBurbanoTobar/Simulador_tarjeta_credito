@@ -1,0 +1,38 @@
+name: Actualizar las tasas
+
+# Consulta datos.gov.co y guarda el resultado en la rama "datos", de donde lo lee
+# la app. No despliega nada ni necesita secretos
+on:
+  # Todos los días a las 5:17 a. m. de Colombia
+  schedule:
+    - cron: "17 10 * * *"
+  # Permite ejecutarlo a mano desde la pestaña Actions
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-tasas
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Consultar datos.gov.co
+        run: |
+          for intento in 1 2 3; do
+            node scripts/actualizar-tasas.mjs --estricto && exit 0
+            sleep 30
+          done
+          exit 1
+
+      - name: Guardar en la rama datos
+        run: bash scripts/publicar-tasas.sh

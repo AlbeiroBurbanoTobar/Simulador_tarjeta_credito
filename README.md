@@ -16,7 +16,15 @@ Simulador de cuotas para compras con tarjeta de crédito, para iOS, Android y we
 
 ## Datos de tasas
 
-Las tasas se consultan al abrir la app desde el portal de datos abiertos [datos.gov.co](https://www.datos.gov.co), con información de la Superintendencia Financiera. No requieren clave.
+Las tasas vienen del portal de datos abiertos [datos.gov.co](https://www.datos.gov.co), con información de la Superintendencia Financiera. No requieren clave.
+
+La consulta de las tasas por banco puede tardar más de 20 segundos, así que la app incluye una copia (`src/services/tasasGuardadas.json`) y la lista aparece de inmediato. Después busca en segundo plano las más recientes:
+
+1. GitHub Actions (`actualizar-tasas.yml`) consulta datos.gov.co todos los días y guarda el resultado en `tasas.json`, en la rama `datos`. No despliega nada ni necesita secretos.
+2. La app lee ese archivo al abrir y muestra sus tasas.
+3. Luego le pregunta a datos.gov.co la fecha del último corte, que responde rápido. Solo si es más nuevo que el del archivo, o si el archivo no está disponible, descarga las tasas de ahí.
+
+Así las tasas se actualizan sin volver a desplegar. `pnpm build:web` también renueva la copia incluida; si datos.gov.co no responde, usa la anterior.
 
 | Dato | Dataset | Actualización |
 |---|---|---|
@@ -26,7 +34,7 @@ Las tasas se consultan al abrir la app desde el portal de datos abiertos [datos.
 - La tasa por banco es la más alta que la entidad reportó para tarjetas de crédito de personas naturales en el último corte. No se usa el promedio porque los bancos reportan muchas compras con tasas promocionales (0 % a 0,5 % E.A.) que lo bajan muy por debajo de la tasa que aparece en el extracto. Por ejemplo, Bancolombia: promedio 1,39 % M.V., tasa plena 2,1156 % M.V.
 - La tasa de usura es 1,5 veces el interés bancario corriente de consumo y ordinario.
 - Las tasas vienen en efectiva anual (E.A.) y se convierten a mensual vencida (M.V.) con `(1 + EA)^(1/12) − 1`.
-- Si la consulta falla, la tasa se puede seguir ingresando a mano.
+- Si la consulta falla, se usa la copia incluida en la app. La tasa también se puede ingresar a mano.
 
 ## Cómo se calculan las cuotas
 
@@ -81,6 +89,7 @@ En la terminal, presiona `w` para abrir la web, `i` para el simulador de iOS o `
 | `pnpm ios` / `pnpm android` | Inicia el servidor y abre la app en el simulador o emulador. |
 | `pnpm test` | Ejecuta los tests en modo interactivo. |
 | `pnpm test:ci` | Ejecuta los tests una sola vez. |
+| `pnpm update:rates` | Actualiza la copia de las tasas por banco incluida en la app. |
 | `pnpm build:web` | Genera la versión web de producción en la carpeta `dist/`. |
 | `pnpm deploy:web` | Genera la versión web y la publica en Firebase Hosting (requiere haber iniciado sesión en Firebase). |
 
@@ -92,6 +101,7 @@ index.js                           # Punto de entrada
 DESIGN.md                          # Guía de estilo visual
 app.json                           # Configuración de Expo (nombre, iconos, splash)
 assets/                            # Iconos de la app móvil
+scripts/                           # Actualización diaria de las tasas
 public/                            # HTML, manifest e iconos de la web
 src/
 ├── App.js                         # Composición de la pantalla
@@ -114,7 +124,8 @@ src/
 ├── services/
 │   ├── analitica.js               # Estadísticas en iOS y Android (sin envío)
 │   ├── analitica.web.js           # Google Analytics en la web
-│   └── tasas.js                   # Consultas a datos.gov.co
+│   ├── tasas.js                   # Consultas a datos.gov.co
+│   └── tasasGuardadas.json        # Copia de las tasas por banco (generada)
 └── utils/
     ├── buscar.js                  # Búsqueda de bancos por nombre
     └── credito.js                 # Cálculo, formato y validación

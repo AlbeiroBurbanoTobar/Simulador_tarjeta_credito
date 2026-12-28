@@ -13,15 +13,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Lucide } from "@react-native-vector-icons/lucide";
 import { estilosCampo } from "./Campo";
-import Skeleton from "./Skeleton";
 import { ANCHO_TABLETA, colores, RADIO, tipografia } from "../tema";
 import { buscarBancos } from "../utils/buscar";
-
-const TEXTOS = {
-  cargando: "Cargando tasas de los bancos...",
-  error: "No se pudieron cargar las tasas; ingrésala a mano",
-  ok: "Elige un banco",
-};
 
 // Espacio al final de la lista mientras se busca, como parte del alto de la
 // pantalla: permite deslizar los últimos resultados por encima del teclado
@@ -33,9 +26,9 @@ const describirTasa = (b) =>
 /**
  * Selector de banco: abre una lista con la tasa de cada entidad y un buscador
  * que la filtra mientras se escribe.
- * @param {{estado: "cargando"|"ok"|"error", bancos?: Array, banco: string, onChange: (banco: object) => void}} props
+ * @param {{bancos: Array, banco: string, onChange: (banco: object) => void}} props
  */
-const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
+const SelectorBanco = ({ bancos, banco, onChange }) => {
   const [abierto, setAbierto] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [buscando, setBuscando] = useState(false);
@@ -47,8 +40,7 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
   const grande = width > ANCHO_TABLETA && height > 600;
   const conTeclado = expandido && (!grande || Platform.OS !== "web");
   const elegido = bancos.find((b) => b.nombre === banco);
-  const texto = elegido ? `${elegido.nombre} — ${describirTasa(elegido)}` : TEXTOS[estado];
-  const inactivo = estado !== "ok";
+  const texto = elegido ? `${elegido.nombre} — ${describirTasa(elegido)}` : "Elige un banco";
   const resultados = buscarBancos(bancos, busqueda);
 
   const abrir = () => {
@@ -70,16 +62,10 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
         role="button"
         aria-label={`Banco: ${texto}`}
         aria-expanded={abierto}
-        aria-busy={estado === "cargando"}
-        disabled={inactivo}
         onPress={abrir}
         style={[estilosCampo.campo, styles.selector]}
       >
-        {estado === "cargando" ? (
-          <Skeleton altoLinea={tipografia.cuerpo.lineHeight} style={styles.cargando} />
-        ) : (
-          <Text style={[styles.texto, inactivo && styles.inactivo]}>{texto}</Text>
-        )}
+        <Text style={styles.texto}>{texto}</Text>
         <Lucide name="chevron-down" size={18} color={colores.textoSuave} />
       </Pressable>
 
@@ -207,8 +193,6 @@ const SelectorBanco = ({ estado, bancos = [], banco, onChange }) => {
 const styles = StyleSheet.create({
   selector: { flexDirection: "row", alignItems: "center", gap: 8 },
   texto: { ...tipografia.cuerpo, flex: 1 },
-  cargando: { flex: 1 },
-  inactivo: { color: colores.textoTenue },
   capa: {
     flex: 1,
     alignItems: "center",
