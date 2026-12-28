@@ -95,6 +95,22 @@ test('muestra el resumen del ejemplo del README', async () => {
   expect(screen.getByText('$86.520')).toBeOnTheScreen();
 });
 
+test('cobra intereses a 1 cuota si la tarjeta los cobra desde la compra', async () => {
+  await renderApp();
+  await llenarFormulario('1000000', '1', '2');
+  expect(screen.queryByText('$20.000')).toBeNull();
+
+  const casilla = screen.getByRole('checkbox', { name: /desde la compra/i });
+  await user.press(casilla);
+  // El plan anterior ya no corresponde a los datos
+  expect(screen.queryByText('Plan de Pagos')).toBeNull();
+  await calcular();
+  expect(screen.getAllByText('$20.000').length).toBeGreaterThan(0);
+
+  await user.press(screen.getByRole('button', { name: /limpiar/i }));
+  expect(casilla).not.toBeChecked();
+});
+
 test('acepta la tasa con coma decimal', async () => {
   await renderApp();
   await llenarFormulario('1200000', '6', '2,06');

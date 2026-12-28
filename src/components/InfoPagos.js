@@ -24,6 +24,17 @@ const ITEMS = [
     titulo: "Tercer Mes en Adelante",
     texto: "El valor de las cuotas corresponde al capital + los intereses de cada mes.",
   },
+  {
+    icono: "circle-check",
+    titulo: "Compras a 1 Cuota",
+    texto: "Pagas solo el valor de la compra, sin intereses.",
+  },
+  {
+    icono: "clock",
+    titulo: "Si tu Tarjeta Cobra desde la Compra",
+    texto:
+      "Todas las cuotas incluyen los intereses del mes sobre el saldo, también la primera y las compras a 1 cuota. Marca esa opción en el formulario.",
+  },
 ];
 
 /**

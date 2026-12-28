@@ -10,6 +10,7 @@ Simulador de cuotas para compras con tarjeta de crédito, para iOS, Android y we
 - Validación de datos: el monto debe ser mayor que 0, las cuotas un entero de 1 a 999 y la tasa no puede ser negativa.
 - La tasa se puede escribir con coma o con punto decimal.
 - Botón para limpiar el formulario.
+- Opción para tarjetas que cobran intereses desde la compra, incluso a 1 cuota.
 - Cuadro informativo que explica cómo se calcula cada cuota.
 - Selector de banco con buscador, que llena la tasa con la tasa plena de tarjetas de crédito de esa entidad.
 - Tasa de usura vigente como referencia, con aviso si la tasa ingresada la supera.
@@ -47,6 +48,10 @@ El capital se divide en partes iguales entre las cuotas. Los intereses se calcul
 | 3 en adelante | Abono a capital + intereses del mes sobre el saldo pendiente. Como el saldo baja, la cuota también. |
 
 Si la compra es a 1 cuota, no se cobran intereses. Los valores se redondean a pesos y la última cuota ajusta la diferencia para que el saldo termine en $0.
+
+Este esquema no aplica a todas las tarjetas. Con la opción "Mi tarjeta cobra intereses desde la compra", cada cuota paga los intereses del mes sobre el saldo, incluida la primera y las compras a 1 cuota. A partir de 2 cuotas el total es prácticamente igual; cambia en qué cuota se paga el primer mes. Depende de la tarjeta y no del banco, por eso no se marca sola al elegir uno.
+
+En ambos casos se calcula por meses completos, sin contar los días entre la compra y el corte, y no se incluyen cuota de manejo ni seguros.
 
 **Ejemplo:** $1.200.000 en 6 cuotas al 2,06 % mensual da un total pagado de $1.286.520, de los cuales $86.520 son intereses.
 

@@ -4,6 +4,7 @@ import { Lucide } from "@react-native-vector-icons/lucide";
 import Aviso from "./Aviso";
 import Boton from "./Boton";
 import Campo from "./Campo";
+import Casilla from "./Casilla";
 import PlanPagos from "./PlanPagos";
 import SelectorBanco from "./SelectorBanco";
 import Skeleton from "./Skeleton";
@@ -40,6 +41,7 @@ const CreditSimulator = () => {
   const [montoTotal, setMontoTotal] = useState("");
   const [numCuotas, setNumCuotas] = useState("");
   const [tasaInteres, setTasaInteres] = useState("");
+  const [desdeCompra, setDesdeCompra] = useState(false);
   const [planPagos, setPlanPagos] = useState(null);
   const [error, setError] = useState(null);
   const [banco, setBanco] = useState("");
@@ -107,7 +109,7 @@ const CreditSimulator = () => {
 
     const mensajeError = validar(monto, cuotas, tasa);
     setError(mensajeError);
-    setPlanPagos(mensajeError ? null : calcularCuotas(monto, cuotas, tasa));
+    setPlanPagos(mensajeError ? null : calcularCuotas(monto, cuotas, tasa, desdeCompra));
 
     if (mensajeError) {
       registrarEvento("simulacion_invalida", { motivo: mensajeError });
@@ -130,6 +132,7 @@ const CreditSimulator = () => {
     setNumCuotas("");
     setTasaInteres("");
     setBanco("");
+    setDesdeCompra(false);
     setPlanPagos(null);
     setError(null);
   };
@@ -211,6 +214,12 @@ const CreditSimulator = () => {
                 </Text>
               ))}
           </View>
+          <Casilla
+            etiqueta="Mi tarjeta cobra intereses desde la compra"
+            nota="Algunas tarjetas cobran intereses desde la primera cuota, incluso en compras a 1 cuota. Revísalo en el contrato de tu tarjeta."
+            marcada={desdeCompra}
+            onChange={actualizar(setDesdeCompra)}
+          />
           {error && (
             <View role="alert" aria-live="assertive">
               <Aviso icono="circle-alert" texto={error} />

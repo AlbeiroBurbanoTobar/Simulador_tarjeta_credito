@@ -8,6 +8,22 @@ test('el saldo cierra en 0 y los abonos suman el monto aunque no divida exacto',
   plan.forEach((c) => expect(c.valorCuota).toBe(c.abonoCapital + c.intereses));
 });
 
+test('a 1 cuota no cobra intereses, salvo que la tarjeta los cobre desde la compra', () => {
+  expect(calcularCuotas(1000000, 1, 2)).toEqual([
+    { cuota: 1, valorCuota: 1000000, abonoCapital: 1000000, intereses: 0, saldo: 0 },
+  ]);
+  expect(calcularCuotas(1000000, 1, 2, true)).toEqual([
+    { cuota: 1, valorCuota: 1020000, abonoCapital: 1000000, intereses: 20000, saldo: 0 },
+  ]);
+});
+
+test('desde la compra cambia cuándo se cobra el primer mes, no el total', () => {
+  const intereses = (plan) => plan.map((c) => c.intereses);
+
+  expect(intereses(calcularCuotas(1200000, 3, 2))).toEqual([0, 40000, 8000]);
+  expect(intereses(calcularCuotas(1200000, 3, 2, true))).toEqual([24000, 16000, 8000]);
+});
+
 test('interpreta números con coma o punto y rechaza textos no válidos', () => {
   expect(parseDecimal('2,06')).toBe(2.06);
   expect(parseDecimal('2.06')).toBe(2.06);

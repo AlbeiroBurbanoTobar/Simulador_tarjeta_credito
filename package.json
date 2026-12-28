@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "ios": "expo start --ios",
     "android": "expo start --android",
-    "update:rates": "node scripts/actualizar-tasas.mjs",
+    "update:rates": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/actualizar-tasas.mjs",
     "build:web": "pnpm update:rates && expo export --platform web",
     "deploy:web": "pnpm build:web && pnpm dlx firebase-tools@16.0.1 deploy --only hosting",
     "test": "jest --watch",

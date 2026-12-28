@@ -4,22 +4,18 @@
  * @param {number} montoTotal - Monto total de la compra.
  * @param {number} numCuotas - Número de cuotas.
  * @param {number} tasaInteres - Tasa de interés mensual en porcentaje.
+ * @param {boolean} [desdeCompra] - Si la tarjeta cobra intereses desde la compra:
+ *   cada cuota, incluida la primera, paga los del mes sobre el saldo. Por defecto
+ *   los del primer mes se cobran en la segunda cuota, y a 1 cuota no se cobran.
  * @returns {Array} Lista de objetos con la información de cada cuota.
  */
-export const calcularCuotas = (montoTotal, numCuotas, tasaInteres) => {
+export const calcularCuotas = (
+  montoTotal,
+  numCuotas,
+  tasaInteres,
+  desdeCompra = false
+) => {
   const tasaDecimal = tasaInteres / 100;
-
-  if (numCuotas === 1) {
-    return [
-      {
-        cuota: 1,
-        valorCuota: montoTotal,
-        abonoCapital: montoTotal,
-        intereses: 0,
-        saldo: 0,
-      },
-    ];
-  }
 
   // Abono redondeado; la última cuota absorbe la diferencia para que el saldo cierre en 0
   const valorCapital = Math.round(montoTotal / numCuotas);
@@ -30,7 +26,9 @@ export const calcularCuotas = (montoTotal, numCuotas, tasaInteres) => {
     const abonoCapital = i === numCuotas ? saldo : valorCapital;
     let intereses = 0;
 
-    if (i === 1) {
+    if (desdeCompra) {
+      intereses = saldo * tasaDecimal;
+    } else if (i === 1) {
       // Primera cuota: solo capital
       intereses = 0;
     } else if (i === 2) {
