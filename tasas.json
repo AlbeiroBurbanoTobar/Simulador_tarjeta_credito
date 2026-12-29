@@ -1,0 +1,135 @@
+{
+  "fechaCorte": "2026-12-18",
+  "bancos": [
+    {
+      "nombre": "AV Villas",
+      "tasaEA": 29.26,
+      "tasaMV": 2.1618336608610456
+    },
+    {
+      "nombre": "Banagrario",
+      "tasaEA": 28.78,
+      "tasaMV": 2.1301653562546985
+    },
+    {
+      "nombre": "Bancien",
+      "tasaEA": 29.27,
+      "tasaMV": 2.1624922701972693
+    },
+    {
+      "nombre": "Banco Caja Social S.A.",
+      "tasaEA": 28.63,
+      "tasaMV": 2.1202468199150504
+    },
+    {
+      "nombre": "Banco Davivienda",
+      "tasaEA": 29.26,
+      "tasaMV": 2.1618336608610456
+    },
+    {
+      "nombre": "Banco de Bogotá",
+      "tasaEA": 29.27,
+      "tasaMV": 2.1624922701972693
+    },
+    {
+      "nombre": "Banco de Occidente",
+      "tasaEA": 29.12,
+      "tasaMV": 2.1526082226680954
+    },
+    {
+      "nombre": "Banco Falabella S.A.",
+      "tasaEA": 29.25,
+      "tasaMV": 2.1611750048168954
+    },
+    {
+      "nombre": "Banco GNB Sudameris",
+      "tasaEA": 27.72,
+      "tasaMV": 2.05984611137473
+    },
+    {
+      "nombre": "Bancolombia",
+      "tasaEA": 29.22,
+      "tasaMV": 2.1591987563676307
+    },
+    {
+      "nombre": "Bancoomeva",
+      "tasaEA": 28.93,
+      "tasaMV": 2.1400733080984224
+    },
+    {
+      "nombre": "Banco Popular",
+      "tasaEA": 29.26,
+      "tasaMV": 2.1618336608610456
+    },
+    {
+      "nombre": "Banco Serfinanza S.A.",
+      "tasaEA": 29.22,
+      "tasaMV": 2.1591987563676307
+    },
+    {
+      "nombre": "Banco Unión",
+      "tasaEA": 26.67,
+      "tasaMV": 1.9896608346498867
+    },
+    {
+      "nombre": "Banco W S.A.",
+      "tasaEA": 28.76,
+      "tasaMV": 2.12884349680722
+    },
+    {
+      "nombre": "BBVA Colombia",
+      "tasaEA": 29.26,
+      "tasaMV": 2.1618336608610456
+    },
+    {
+      "nombre": "Coltefinanciera",
+      "tasaEA": 29.23,
+      "tasaMV": 2.1598575525771047
+    },
+    {
+      "nombre": "Confiar",
+      "tasaEA": 27.87,
+      "tasaMV": 2.069829370635423
+    },
+    {
+      "nombre": "Coopcentral",
+      "tasaEA": 20.05,
+      "tasaMV": 1.5344717570085153
+    },
+    {
+      "nombre": "Financiera Juriscoop C.F.",
+      "tasaEA": 28.93,
+      "tasaMV": 2.1400733080984224
+    },
+    {
+      "nombre": "Finandina",
+      "tasaEA": 29.27,
+      "tasaMV": 2.1624922701972693
+    },
+    {
+      "nombre": "Itaú",
+      "tasaEA": 29.23,
+      "tasaMV": 2.1598575525771047
+    },
+    {
+      "nombre": "JFK Cooperativa Financiera",
+      "tasaEA": 26.52,
+      "tasaMV": 1.9795908637092685
+    },
+    {
+      "nombre": "Lulo Bank",
+      "tasaEA": 29.22,
+      "tasaMV": 2.1591987563676307
+    },
+    {
+      "nombre": "Nu Colombia C.F.",
+      "tasaEA": 28.82,
+      "tasaMV": 2.1328085106995243
+    },
+    {
+      "nombre": "Tuya",
+      "tasaEA": 29,
+      "tasaMV": 2.144693403349862
+    }
+  ]
+}
