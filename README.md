@@ -117,6 +117,7 @@ src/
 │   ├── SelectorBanco.js           # Lista de bancos con buscador y su tasa
 │   ├── Boton.js                   # Botón del formulario
 │   ├── PlanPagos.js               # Tabla y resumen
+│   ├── Aparecer.js                # Animación de entrada del resultado
 │   ├── TituloAnimado.js           # Título con efecto de escritura
 │   ├── InfoPagos.js               # Cuadro "Información de Pagos"
 │   ├── Aviso.js                   # Mensajes de error y advertencias

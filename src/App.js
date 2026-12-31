@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
@@ -12,6 +12,9 @@ import Footer from "./components/Footer";
 import { guardarPermiso, hayAnalitica, leerPermiso } from "./services/analitica";
 import { ANCHO_PAGINA, ANCHO_TABLETA, archivosFuentes, colores } from "./tema";
 
+// Espacio que queda sobre el resultado al desplazarse hasta él
+const MARGEN_RESULTADO = 24;
+
 const App = () => {
   const { width } = useWindowDimensions();
   const [fuentesListas, errorFuentes] = useFonts(archivosFuentes);
@@ -24,6 +27,15 @@ const App = () => {
     guardarPermiso(acepta);
     setPedirPermiso(false);
   };
+  const scroll = useRef(null);
+  /**
+   * Desplaza la página hasta una vista de su contenido.
+   */
+  const desplazarA = (vista, animated) => {
+    vista.measureLayout(scroll.current.getInnerViewRef(), (_x, y) =>
+      scroll.current?.scrollTo({ y: Math.max(0, y - MARGEN_RESULTADO), animated })
+    );
+  };
   const separacion = width > ANCHO_TABLETA ? 80 : 40;
 
   return (
@@ -34,6 +46,7 @@ const App = () => {
         {mostrar && (
           <SafeAreaView style={styles.segura}>
             <ScrollView
+              ref={scroll}
               contentContainerStyle={styles.scroll}
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
@@ -42,7 +55,7 @@ const App = () => {
               <View
                 style={[styles.pagina, { gap: separacion, paddingVertical: separacion }]}
               >
-                <CreditSimulator />
+                <CreditSimulator desplazarA={desplazarA} />
                 <InfoPagos />
               </View>
               <Footer onCookies={hayAnalitica ? () => setPedirPermiso(true) : undefined} />

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Lucide } from "@react-native-vector-icons/lucide";
+import Aparecer from "./Aparecer";
 import Aviso from "./Aviso";
 import Boton from "./Boton";
 import Campo from "./Campo";
@@ -9,6 +10,7 @@ import PlanPagos from "./PlanPagos";
 import SelectorBanco from "./SelectorBanco";
 import Skeleton from "./Skeleton";
 import TituloAnimado from "./TituloAnimado";
+import { useReducirMovimiento } from "../hooks/useReducirMovimiento";
 import { registrarError, registrarEvento } from "../services/analitica";
 import { actualizarTasas, obtenerTasaUsura } from "../services/tasas";
 import tasasGuardadas from "../services/tasasGuardadas.json";
@@ -32,8 +34,9 @@ const TITULOS = ["Simulador de Crédito", "Calculadora de Cuotas"];
 
 /**
  * Componente principal para simular créditos con tarjeta de crédito.
+ * @param {{desplazarA: (vista: object, animado: boolean) => void}} props
  */
-const CreditSimulator = () => {
+const CreditSimulator = ({ desplazarA }) => {
   const { width } = useWindowDimensions();
   const tableta = width > ANCHO_TABLETA;
   const escritorio = width > ANCHO_ESCRITORIO;
@@ -50,6 +53,8 @@ const CreditSimulator = () => {
   const bancoElegido = useRef(false);
   const [usura, setUsura] = useState(null);
   const [cargandoUsura, setCargandoUsura] = useState(true);
+  const reducirMovimiento = useReducirMovimiento();
+  const resultado = useRef(null);
 
   useEffect(() => {
     let activo = true;
@@ -69,6 +74,13 @@ const CreditSimulator = () => {
       activo = false;
     };
   }, []);
+
+  // Lleva al resultado, que queda debajo del formulario. Cada cálculo crea un
+  // plan nuevo, así que también funciona al repetirlo con los mismos datos. Solo
+  // depende del plan, para no mover la página por otros cambios
+  useEffect(() => {
+    if (planPagos) desplazarA(resultado.current, !reducirMovimiento);
+  }, [planPagos]);
 
   /**
    * Actualiza un campo y descarta el plan calculado, que ya no corresponde a los datos.
@@ -236,7 +248,14 @@ const CreditSimulator = () => {
         </View>
       </View>
 
-      {planPagos && <PlanPagos plan={planPagos} />}
+      {planPagos && (
+        // La referencia va fuera de la animación, que mueve su contenido
+        <View ref={resultado} collapsable={false}>
+          <Aparecer clave={planPagos} reducirMovimiento={reducirMovimiento}>
+            <PlanPagos plan={planPagos} />
+          </Aparecer>
+        </View>
+      )}
     </View>
   );
 };
