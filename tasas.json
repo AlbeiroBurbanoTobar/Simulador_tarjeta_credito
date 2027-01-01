@@ -1,5 +1,5 @@
 {
-  "fechaCorte": "2026-12-18",
+  "fechaCorte": "2026-12-25",
   "bancos": [
     {
       "nombre": "AV Villas",
@@ -28,8 +28,8 @@
     },
     {
       "nombre": "Banco de Bogotá",
-      "tasaEA": 29.27,
-      "tasaMV": 2.1624922701972693
+      "tasaEA": 29.24,
+      "tasaMV": 2.160516302057891
     },
     {
       "nombre": "Banco de Occidente",
@@ -108,8 +108,8 @@
     },
     {
       "nombre": "Itaú",
-      "tasaEA": 29.23,
-      "tasaMV": 2.1598575525771047
+      "tasaEA": 29.24,
+      "tasaMV": 2.160516302057891
     },
     {
       "nombre": "JFK Cooperativa Financiera",
